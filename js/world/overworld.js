@@ -34,6 +34,6 @@ export class Overworld extends Zone{
   /** 遠い物を間引く: 輪郭線70m、影45m、人と敵は110mまで */
   thin(dt){if((this.thinT=(this.thinT||0)-dt)>0)return;this.thinT=.25;const G=this.G,p=G.camera.position,k=G.low||G.weak?.65:1;
     for(const f of this.far){const s=f.m.boundingSphere,d=s.center.distanceTo(p)-s.radius;f.q.visible=d<70*k;f.m.castShadow=d<30;f.m.visible=d<330*k;}
-    for(const e of this.entities)if(e.obj&&e.fig)e.obj.visible=e.pos.distanceTo(p)<110*k;}
+    for(const e of this.entities)if(e.obj&&e.fig){const d=e.pos.distanceTo(p);e.obj.visible=d<110*k;if(e.fig.outline){e.fig.outline.visible=d<45*k;e.fig.mesh.castShadow=d<26*k;}}}
   update(dt,t){super.update(dt,t);this.sea.update(dt,t);this.wind.value=t;const T=this.G.tide;this.land.uni.uW.value=T.west;this.land.uni.uE.value=T.east;const p=this.G.player.pos;this.thin(dt);for(const g of this.grass)g.visible=g.boundingSphere.center.distanceTo(p)<g.boundingSphere.radius+62;for(const r of this.regions)r.update?.(dt,t);}
 }

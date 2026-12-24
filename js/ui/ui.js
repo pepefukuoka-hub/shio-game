@@ -60,7 +60,7 @@ export class UI{
       if(!ok&&a<.4&&(this._bz=(this._bz||0)-1/60)<=0){this._bz=Math.min(.9,.05/a);this.G.buzz(14);}}
     else{b.setAttribute('r',10);b.style.opacity=.3;const d=s.pitch-.5;q('.cap').textContent=this.G.zone.noTide?'':Math.abs(d)<.08?'潮は止まる':d>0?'西が満ち 東が引く':'西が引き 東が満ちる';}}
   /** 会話。say('名前','文' または ['文',...],{mood}) を await */
-  async say(name,lines,o={}){const G=this.G;for(const l of[].concat(lines)){this.dlg.classList.add('on');this.dlg.classList.toggle('narr',!name);this.dlg.querySelector('.nm').textContent=name||'';const tx=this.dlg.querySelector('.tx');this.dlg.classList.remove('wait');G.input.eat('act','attack','jump');let n=0,acc=0;const a=G.actors?.[name];a?.fig?.express?.(o.mood||'calm');
+  async say(name,lines,o={}){const G=this.G;for(const l of[].concat(lines)){this.dlg.classList.add('on');this.dlg.classList.toggle('narr',!name);this.dlg.querySelector('.nm').textContent=name||'';const tx=this.dlg.querySelector('.tx');tx.textContent='';this.dlg.classList.remove('wait');G.input.eat('act','attack','jump');let n=0,acc=0;const a=G.actors?.[name];a?.fig?.express?.(o.mood||'calm');
       await G.until(dt=>{acc+=dt*(this.speed||34);while(n<l.length&&acc>=1){n++;acc-=/[。、!?…]/.test(l[n-1])?5:1;if(n%2)G.audio.sfx('talk',{p:VOICE[name]||400});}tx.innerHTML=esc(l.slice(0,n))+`<u>${esc(l.slice(n))}</u>`;if(a?.fig)a.fig.talkT=n<l.length?.1:0;if(this.auto)return n>=l.length&&(this._a=(this._a||0)+dt)>(this.auto)&&!(this._a=0);if(G.input.hit('act')||G.input.hit('attack')||G.input.hit('jump')){G.input.eat('act','attack','jump');if(n<l.length)n=l.length;else return true;}this.dlg.classList.toggle('wait',n>=l.length);return false;});G.audio.sfx('click');}
     this.dlg.classList.remove('on');}
   /** 選択肢。番号を返す */
