@@ -3,7 +3,7 @@ import {Input} from './core/input.js';import {Cam} from './core/camera.js';impor
 const Q=new URLSearchParams(location.search),cv=document.getElementById('c');
 const G=window.G={q:Q,flags:{},toolUse:{},actors:{},anchors:{},time:0,cutscene:false,paused:false,zones:{},waits:[]};
 G.isTouch=matchMedia('(pointer:coarse)').matches;G.low=G.isTouch||Q.has('low');
-G.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!G.low,powerPreference:'high-performance'});G.renderer.shadowMap.enabled=true;G.renderer.shadowMap.type=THREE.PCFShadowMap;G.renderer.toneMapping=THREE.NoToneMapping;
+G.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!G.low,powerPreference:'high-performance'});G.renderer.shadowMap.enabled=true;G.renderer.shadowMap.type=THREE.PCFShadowMap;G.renderer.toneMapping=THREE.NoToneMapping;G.renderer.shadowMap.autoUpdate=false;let shN=0;
 G.scene=new THREE.Scene();G.camera=new THREE.PerspectiveCamera(56,1,.1,1400);G.matInst=toonMat();G.olInst=outlineMat(.03);
 G.input=new Input(cv);G.audio=new Audio(G);G.tide=new Tide();G.ui=new UI(G);G.cam=new Cam(G);
 G.maxPR=G.low?1.5:Math.min(2,devicePixelRatio);G.pr=Math.min(G.maxPR,devicePixelRatio);
@@ -29,10 +29,10 @@ G.tick=dt=>{G.input.poll();G.time+=dt;if(G.input.hit('pause')&&G.onPause)G.onPau
   G.tide.update(d);if(d){G.player.update(d);G.zone.update(d,G.time);}
   let n=null,bd=99;if(!G.cutscene&&['move','boat'].includes(G.player.state)&&G.player.state!=='boat')for(const q of G.zone.interact){if(q.enabled&&!q.enabled())continue;if(q===G.boatInt){if(!G.boatObj.visible)continue;q.pos.set(G.boatPos.x,G.zone.water(G.boatPos.x,G.boatPos.z),G.boatPos.z);G.boatObj.position.set(q.pos.x,Math.max(q.pos.y,G.zone.terrain(q.pos.x,q.pos.z)+.1)+Math.sin(G.time*1.4)*.05,q.pos.z);G.boatObj.rotation.y=G.boatPos.ry;}const e=q.pos.distanceTo(G.player.pos);if(e<(q.r||2)&&e<bd){bd=e;n=q;}}G.near=n;G.ui.prompt(n?(typeof n.label==='function'?n.label():n.label):'');
   G.env.update(dt,G.time);};
-G.frame=dt=>{if(!G.zone)return;G.fx.update(G.stop>0?0:dt);G.cam.update(dt);const T=G.tide,h=v=>Math.max(2,Math.min(98,(v+3.8)/6*100))+'%',b=G.ui.tideEl.children;b[0].firstChild.style.height=h(T.west);b[1].firstChild.style.height=h(T.east);G.renderer.render(G.scene,G.camera);};
+G.frame=dt=>{if(!G.zone)return;G.fx.update(G.stop>0?0:dt);G.cam.update(dt);const T=G.tide,h=v=>Math.max(2,Math.min(98,(v+3.8)/6*100))+'%',b=G.ui.tideEl.children;b[0].firstChild.style.height=h(T.west);b[1].firstChild.style.height=h(T.east);if(shN++%2===0||G.cam.snapT)G.renderer.shadowMap.needsUpdate=true;G.renderer.render(G.scene,G.camera);};
 function loop(now){requestAnimationFrame(loop);let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;let n=0;while(acc>=step&&n<5){G.tick(step);acc-=step;n++;}if(n===5)acc=0;if(n)G.frame(n*step);
   // 重ければ解像度を下げる
-  if(!Q.has('fix')){if(dt>.024)slow++;else{slow=Math.max(0,slow-.5);if(dt<.0175)fast++;}if(slow>50&&G.pr>.8){G.pr=Math.max(.8,G.pr-.2);slow=fast=0;size();}if(fast>1500&&G.pr<G.maxPR){G.pr=Math.min(G.maxPR,G.pr+.15);fast=0;size();}}}
+  if(!Q.has('fix')){if(dt>.024)slow++;else{slow=Math.max(0,slow-.5);if(dt<.0175)fast++;}if(slow>50&&G.pr>.6){G.pr=Math.max(.6,G.pr-.2);slow=fast=0;size();}if(fast>1500&&G.pr<G.maxPR){G.pr=Math.min(G.maxPR,G.pr+.15);fast=0;size();}}}
 // 試験用: ?test なら自動では進まず G.run(秒) で進める
 G.run=(s)=>{for(let i=0;i<s*60;i++)G.tick(step);G.frame(step);};
 startStory(G).then?.(()=>{}).catch?.(e=>console.error(e));if(!Q.has('test'))requestAnimationFrame(loop);G.ready=true;

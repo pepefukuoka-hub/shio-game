@@ -24,7 +24,7 @@ export class Env{
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-      }`}));this.sky.renderOrder=-10;this.sky.frustumCulled=false;s.add(this.sky);this.name='asa';this.night=0;this.set('asa',0);}
+      }`}));this.sky.renderOrder=1;/* 不透明な物のあと。隠れる所は塗らない */this.sky.frustumCulled=false;s.add(this.sky);this.name='asa';this.night=0;this.set('asa',0);}
   set(name,sec=2){this.name=name;const q=SKIES[name];this.from={};for(const k of COL)this.from[k]=this.cur[k].clone();for(const k of NUM)this.from[k]=this.cur[k];this.to=q;this.k=sec?0:1;this.sec=sec;if(!sec)this.apply(1);}
   apply(k){for(const c of COL)this.cur[c].copy(this.from[c]).lerp(C(this.to[c]),k);for(const n of NUM)this.cur[n]=this.from[n]+(this.to[n]-this.from[n])*k;const c=this.cur;this.sunDir.set(Math.cos(c.el)*Math.sin(c.az),Math.sin(c.el),Math.cos(c.el)*Math.cos(c.az));this.sun.color.copy(c.sun);this.sun.intensity=c.sunI;this.hemi.color.copy(c.hemiS);this.hemi.groundColor.copy(c.hemiG);this.hemi.intensity=c.hemiI;const f=this.G.scene.fog;f.color.copy(c.horizon);f.near=c.near;f.far=c.far;this.sky.visible=true;}
   update(dt,t){if(this.k<1){this.k=Math.min(1,this.k+dt/this.sec);this.apply(this.k);}this.night+=((this.name==='yoru'?1:0)-this.night)*Math.min(1,dt);const u=this.sky.material.uniforms;u.uT.value=t;u.night.value=this.night;
