@@ -4,14 +4,21 @@ import {Figure} from './figure.js';import {CAST} from './cast.js';import {Batch,
 const OLP=outlineMat(.0085);
 /** トセの見た目(本体は cast.js の CAST.トセ) */
 export const TOSE=CAST.トセ;
+const PQ=new THREE.Quaternion(),PE=new THREE.Euler(),PV=new THREE.Vector3(),PW=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
 const v=new THREE.Vector3(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const ATK={attack1:{len:.34,from:.07,to:.2,dmg:1,arc:1.35,reach:2.1,step:3.2},attack2:{len:.34,from:.07,to:.2,dmg:1,arc:1.35,reach:2.1,step:3.2},attack3:{len:.52,from:.18,to:.32,dmg:2,arc:.8,reach:2.4,step:4.4,kind:'heavy'},sweep:{len:.55,from:.08,to:.34,dmg:3,arc:3.2,reach:2.6,step:1.5,kind:'heavy'},hook:{len:.5,from:.12,to:.26,dmg:0,arc:.5,reach:4.2,step:0,kind:'hook'}};
+/** 鉤棒の形 */
+export function makePole(){const p=new Batch().cyl(.019,.022,1.6,PAL.ki,{seg:8}).cyl(.027,.027,.1,PAL.sumi,{y:.74}).cyl(.026,.026,.12,PAL.sabi,{y:-.1});const hook=new THREE.TorusGeometry(.105,.02,6,12,Math.PI*1.25);p.geo(hook,0x59616b,{y:.8,x:.1,rz:-.6}).cone(.03,.16,0x59616b,{y:.87});
+  const m=p.mesh();m.children[1].material=OLP;m.position.set(0,-.05,.02);m.rotation.set(Math.PI/2,0,0);return m;}
+/** 手の中の鉤棒の向き。姿勢が pole を返すとき(担ぐ・立てる)は体に合わせ、ふだんは手に対して決まった角度 tgt */
+export function holdPole(fig,pole,dt,tgt=[2.0,0,.25]){const pl=fig.pole,q=1-Math.exp(-dt*(pl?12:20));PW.set(0,-.05,.02);
+  if(pl){fig.handDir(pl.d,pl.sp,PV);PQ.setFromUnitVectors(UP,PV);PW.addScaledVector(PV,pl.gy!==undefined?.81-pl.gy:-(pl.off||0));}else PQ.setFromEuler(PE.set(...tgt));
+  pole.quaternion.slerp(PQ,q);pole.position.lerp(PW,q);}
 export class Player{
   constructor(G){this.G=G;this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.ry=0;this.r=.3;this.height=1.5;this.maxHp=4;this.hp=4;this.fig=new Figure(TOSE);this.obj=this.fig.group;
     this.state='move';this.t=0;this.k=0;this.speed=0;this.grounded=true;this.inv=0;this.focus=null;this.pitch=.5;this.breath=1;this.buffer=null;this.bufT=0;this.combo=0;this.chargeT=0;this.guardT=9;this.freeze=0;this.lastSafe=new THREE.Vector3();this.lock=false;this.hasFlute=true;this.hasBoat=false;this.tools=[];this.tool=null;this.hitSet=new Set();this.anim=null;
     // 鉤棒: 手に持つ
-    const p=new Batch().cyl(.019,.022,1.6,PAL.ki,{seg:8}).cyl(.027,.027,.1,PAL.sumi,{y:.74}).cyl(.026,.026,.12,PAL.sabi,{y:-.1});const hook=new THREE.TorusGeometry(.105,.02,6,12,Math.PI*1.25);p.geo(hook,0x59616b,{y:.8,x:.1,rz:-.6}).cone(.03,.16,0x59616b,{y:.87});
-    this.pole=p.mesh();this.pole.children[1].material=OLP;this.pole.position.set(0,-.05,.02);this.pole.rotation.set(Math.PI/2,0,0);this.fig.b.handR.add(this.pole);
+    this.pole=makePole();this.fig.b.handR.add(this.pole);
     // 土笛:素焼きの二つこぶ。口は左、紐つき
     const f=new Batch().sph(.043,0xb0603e,{x:-.02,sx:1.2,sy:.92,sz:.86,seg:12}).sph(.032,0xa3553a,{x:.042,y:.004,sx:1.15,sy:.92,sz:.9,seg:10}).cyl(.013,.018,.034,0x8a4630,{x:-.012,y:.022,z:-.034,rx:-1.0,seg:8}).cyl(.0395,.0395,.007,PAL.kinari,{x:.018,rz:Math.PI/2,sx:.8,sz:.78,seg:12}).capsule(.004,.07,PAL.sabi,{x:.075,y:-.04,rz:.15,seg:5});for(let i=0;i<3;i++)f.sph(.0068,PAL.sumi,{x:-.045+i*.026,y:.012+(i%2)*.008,z:.036,seg:6,hs:4});this.flute=f.mesh({outline:false});this.flute.visible=false;const hS=this.fig.o.headS;this.flute.position.set(0,.03*hS,.14*hS+.045);this.fig.b.head.add(this.flute);
     this.boat=buildBoat();this.boat.visible=false;
@@ -94,12 +101,16 @@ export class Player{
       if(this.pos.y<Z.floorY)this.returnSafe(1);}
     this.speed=Math.hypot(this.pos.x-px,this.pos.z-pz)/dt;if(want&&this.grounded&&this.state==='move'){this.stepT=(this.stepT||0)+dt*this.speed;if(this.stepT>1.75){this.stepT=0;const inW=wl>this.pos.y+.06;G.audio.sfx(inW?'stepWater':'step');if(inW)G.fx.splash(this.pos.x,wl,this.pos.z,3);else if(this.speed>4)G.fx.dust(this.pos.x,this.pos.y,this.pos.z,1);}}
     this.pose(dt,want);}
-  pose(dt,want){const st=this.state,o=this.obj;o.position.copy(this.pos);o.rotation.set(0,this.ry,0);let s=st==='move'?(this.grounded?null:'jump'):st;if(st==='roll'){o.rotation.x=this.k*Math.PI*2;const c=.38,q=this.k*Math.PI*2;o.position.y+=c*(1-Math.cos(q))-.18*Math.max(0,-Math.sin(q));this.dir(this.ry);o.position.addScaledVector(v,-c*Math.sin(q));}if(this.anim)s=this.anim;
+  pose(dt,want){const st=this.state,o=this.obj;o.position.copy(this.pos);o.rotation.set(0,this.ry,0);let s=st==='move'?(this.grounded?null:'jump'):st;if(st==='roll'){o.rotation.x=this.k*Math.PI*2;const c=.38,q=this.k*Math.PI*2;o.position.y+=c*(1-Math.cos(q))-.18*Math.max(0,-Math.sin(q));this.dir(this.ry);o.position.addScaledVector(v,-c*Math.sin(q));}if(this.anim)s=this.anim;else if(s===null)s=this.rest(dt,want);else this.restT=0;
     const back=this.focus&&(this.vel.x*Math.sin(this.ry)+this.vel.z*Math.cos(this.ry))<-.5;let look;const f=this.lookAt||this.focus;if(f){const q=f.pos||f;look=wrap(Math.atan2(q.x-this.pos.x,q.z-this.pos.z)-this.ry);}
     this.fig.update(dt,{speed:st==='boat'?this.speed:this.grounded?this.speed:0,state:s,k:this.k,vy:this.vel.y,pitch:this.pitch,back,look});
-    // 鉤棒の向き
-    const pr=this.pole.rotation,q=1-Math.exp(-dt*20);const tgt=st==='guard'||st==='parry'?[0,0,Math.PI/2]:ATK[st]||st==='charge'?[Math.PI*.97,0,0]:[2.0,0,.25];pr.x+=(tgt[0]-pr.x)*q;pr.z+=(tgt[2]-pr.z)*q;
+    holdPole(this.fig,this.pole,dt,st==='guard'||st==='parry'?[0,0,Math.PI/2]:ATK[st]||st==='charge'?[Math.PI*.97,0,0]:undefined);
     o.visible=!(this.inv>0&&st!=='roll'&&st!=='parry'&&this.hp>0&&Math.sin(this.inv*45)>.4&&!this.busy);this.updTrail(!!ATK[st]&&st!=='hook'&&this.t>ATK[st].from-.04&&this.t<ATK[st].to+.05);}
+  /** 立ち止まったときの構え。担ぐ→12秒で崩れる(顎を乗せる/鉢巻きを払う)。動けばすぐ基本に戻る */
+  rest(dt,want){const G=this.G,f=this.fig;if(want||this.speed>.25||this.focus||f.b.handL.children.some(c=>!c.isBone&&c.visible)){if(this.sulk){this.sulk=0;f.express('calm');}this.restT=0;return null;}
+    const t=this.restT=(this.restT||0)+dt;if(G.cutscene){this.restT=2;return'shoulder';}if(t<1.4)return null;if(t<12)return'shoulder';const n=this.restN||0,len=n%2?3:7;
+    if(n%2&&!this.sulk&&f.mood==='calm'){this.sulk=1;f.express('angry');f.h0=undefined;}
+    if(t>12+len){this.restN=n+1;this.restT=1.5;if(this.sulk){this.sulk=0;f.express('calm');}return'shoulder';}return n%2?'harau':'chin';}
   updTrail(on){const T=this.tp;if(on){this.pole.updateWorldMatrix(true,false);T.push([new THREE.Vector3(.0,.92,0).applyMatrix4(this.pole.matrixWorld),new THREE.Vector3(0,.25,0).applyMatrix4(this.pole.matrixWorld)]);if(T.length>this.TN)T.shift();}else if(T.length){T.shift();T.shift();}
     const g=this.trail.geometry,P=g.attributes.position,C=g.attributes.color;this.trail.visible=T.length>1;if(!this.trail.visible)return;for(let i=0;i<this.TN;i++){const q=T[Math.min(i,T.length-1)],a=i/T.length;P.setXYZ(i*2,q[0].x,q[0].y,q[0].z);P.setXYZ(i*2+1,q[1].x,q[1].y,q[1].z);C.setXYZW(i*2,1,.98,.9,Math.min(.85,a));C.setXYZW(i*2+1,.6,.75,.88,0);}P.needsUpdate=C.needsUpdate=true;}
   startAtk(s){this.set(s);this.hitSet.clear();this.G.audio.sfx(s==='attack3'||s==='sweep'?'swingHeavy':'swing');}

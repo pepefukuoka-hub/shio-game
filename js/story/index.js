@@ -10,7 +10,8 @@ const MAIN=['ハマネ','ソヨ','クガ','トモリ','ガンジ'],TALL={ソヨ:
 export class Story{
   constructor(G){this.G=G;G.story=this;this.busy=false;this.q=[];this.CAST={};this.VILL=[];}
   at(n){const G=this.G,a=G.anchors[n];if(a)return{ry:0,...a,y:a.y??G.world.at(a.x,a.z)};const f=FALL[n];return{x:f[0],z:f[1],y:G.world.at(f[0],f[1]),ry:0};}
-  say(n,l,mood){return this.G.ui.say(n,l,{mood});}
+  say(n,l,mood){const h=n==='ハマネ'&&/聞くんじゃない|風の音がする/.test(String(l))&&this.G.actors[n]; // 都合の悪い話をそらすときは、干し芋を差し出す
+    if(!h||h.pose)return this.G.ui.say(n,l,{mood});h.pose='imo';return Promise.resolve(this.G.ui.say(n,l,{mood})).finally(()=>{h.pose=null;});}
   scene(f){return this.G.scene_(f);}
   goal(t,at){const G=this.G,F=G.flags;F.goal=t;F.goalAt=at||null;G.ui.objective(t);const a=at&&this.at(at);G.goalPos=a?new THREE.Vector3(a.x,a.y,a.z):null;}
   who(n){const P=this.G.player;return n==='トセ'?P:this.G.actors[n];}
