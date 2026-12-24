@@ -24,14 +24,14 @@ function rig(){const bones=[{name:'root'},{name:'body',parent:'root',y:.6},{name
     for(const s of['L','R'])for(let i=0;i<4;i++){const q=s==='L'?1:-1,a=on('leg'+s+i),l=i===1||i===2?1.08:.95;seg(a,.062,0,0,q*.32*l,.2,KOU);a.sph(.062,KOU2,{x:q*.32*l,y:.2,seg:7,hs:5});seg(a,.05,q*.32*l,.2,q*.24*l,-.42,KOU2);seg(a,.03,q*.56*l,-.22,q*.04,-.27,TSUME);}
   });}
 export class Kani extends Foe{
-  constructor(z,x,y,w,o){super(z,'kani',x,y,w,o,D,rig());this.flip=0;this.brace=0;this.zig=0;}
+  constructor(z,x,y,w,o){super(z,'kani',x,y,w,o,D,rig());this.flip=0;this.worn=0;this.brace=0;this.zig=0;}
   front(h){return Math.abs(wrap(h.dir+Math.PI-this.ry))<1.15;}
   topple(dir,dur=3){this.set('down',dur);this.kick(dir,3.2);this.sqv+=3;this.flash=1;this.G.audio.sfx('thud');this.G.fx.dust(this.pos.x,this.pos.y,this.pos.z,8);this.lostT=0;}
   parried(){this.G.fx.burst(this.pos.x,this.pos.y+1,this.pos.z,0xfff2c8,10);this.topple(this.pa+Math.PI);}
   take(h){if(h.kind==='light')return false;if(this.state==='down'){if(h.kind==='wind'){this.kick(h.dir,5);return true;}if(h.kind==='hook'){this.jolt(h.dir,.5);this.kick(h.dir,-4);return true;}return this.damage(h.dmg,h,{knock:.35});}
     if(h.kind==='wind'){this.kick(h.dir,2.5);this.jolt(h.dir,.4);return'guard';}
     if(h.kind==='hook'){if(this.brace>0){this.jolt(h.dir,.3);return'guard';}this.topple(h.dir+Math.PI);this.tvx+=4;return true;}
-    if(this.front(h)){this.jolt(h.dir,.3);this.shield=.35;if(['idle','return'].includes(this.state))this.notice();return'guard';}
+    if(this.front(h)){if(h.kind==='heavy'&&!(this.brace>0)&&++this.worn>=2){this.worn=0;this.topple(h.dir,2.2);return true;}this.jolt(h.dir,.3);this.shield=.35;if(['idle','return'].includes(this.state))this.notice();return'guard';}
     return this.damage(h.dmg,h,{knock:.6,stagger:h.kind==='heavy'?.6:.3});}
   recover(s){if(s==='down'){this.brace=2.2;this.sqv-=4;this.G.fx.dust(this.pos.x,this.pos.y,this.pos.z,4);}}
   /** まっすぐ来ず、斜めに横走りする */

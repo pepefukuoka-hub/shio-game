@@ -79,6 +79,15 @@ export class Story{
   /** 合奏からあとは、海から敵がいなくなる */
   peace(){const z=this.G.zones.umi;for(const e of[...z.entities])if(e.onHit&&!e.fig)e.remove?e.remove():z.removeEntity(e);}
   give(n){const P=this.G.player;if(!P.tools.includes(n))P.tools.push(n);P.tool=n;}
+  /** 戦いのコツを、要るときだけ教える。同じ助言は三度まで */
+  tips(){
+    const G=this.G,T={kani:'鋏は硬い。{tool} で、ひっくり返す',nuigara:'殻は硬い。{tool} で剥ぐ。続けて三度叩いてもいい'};let gap=0;
+    const tell=(k,t,n,s=6)=>{const F=G.flags,C=F.tips??={};if(gap>G.time||(C[k]||0)>=n||G.cutscene)return;C[k]=(C[k]||0)+1;gap=G.time+s+2;G.ui.hint(t,s);};
+    G.onGuard=e=>{const P=G.player;if(T[e.type])tell(e.type,P.tool&&P.tool!=='kagi'&&P.tools.length?'{swap} で鉤に持ち替えて、'+T[e.type]:T[e.type],3);};
+    let hp=G.player.hp,k=0;G.zones.umi.onUpdate(dt=>{
+      const P=G.player;if(P.hp<hp&&P.hp>0&&P.state==='hurt')tell('hurt','光ったら来る。{guard} で受けるか、{roll} で転がってよける',2);hp=P.hp;
+      if((k-=dt)>0||P.state==='boat')return;k=.4;if(G.zone.entities.some(e=>e.isFoe&&!e.dead&&['notice','chase','circle'].includes(e.state)&&e.pos.distanceTo(P.pos)<10))tell('foe','{focus} で相手を見すえ、{attack} で叩く',1);});
+  }
   /** 土地ごとの曲・環境音・戦いの層 */
   sound(){
     const G=this.G,z=G.zones.umi;let near=0,k=0;
@@ -110,6 +119,7 @@ export async function startStory(G){
     const O=await opt('../ui/over.js'),r=O.overScreen?await O.overScreen(G):'retry';if(r==='title')return location.reload();
     await G.fade(.6,()=>{const P=G.player,s=G.checkpoint||P.lastSafe;P.hp=P.maxHp;G.ui.hp();P.inv=1.5;P.set('move');P.place(s.x,s.y,s.z,s.ry||0);G.zone.onRetry?.();});
   };
+  S.tips();
   G.ui.show(true);S.crowd();S.sound();const d=mode==='continue'&&hasSave()?load(G):null;
   if(d){S.stage();const s=d.zone==='seki';await G.go(s?'umi':d.zone,s?S.at('堰の上'):d.at);S.resume();}else{clearSave();S.event('begin');}
   const keep=()=>{if(!G.cutscene&&!G.over&&!G.paused&&G.flags.ch&&G.flags.ch!==6)save(G);};setInterval(keep,8000);addEventListener('pagehide',keep);

@@ -48,7 +48,7 @@ export class UI{
   /** 澪標の一覧 [{x,z,on}]。地域の export const MIO=[[id,x,z]] と G.flags.mio(立てた id)から */
   poles(){const on=this.G.flags.mio||[];return this.mio.map(([id,x,z])=>({id,x,z,on:on.includes(id)}));}
   /** 文の中の {act} などを、いま使っている物の呼び名にかえる */
-  keys(t){return esc(t).replace(/\{(\w+)\}/g,(_,n)=>`<kbd>${esc(this.G.input.label(n))}</kbd>`);}
+  keys(t){return esc(t).replace(/\{(\w+)\}/g,(_,n)=>`<kbd>${esc(n==='tool'&&this.G.input.isTouch?this.tool(this.G.player?.tool).short||this.tool(this.G.player?.tool).name:this.G.input.label(n))}</kbd>`);}
   prompt(t){if(this._p===t)return;this._p=t;if(t)this.pr.innerHTML=`<kbd>${this.G.input.isTouch?'触':esc(this.G.input.label('act'))}</kbd>${esc(t)}`;this.pr.classList.toggle('on',!!t);}
   toast(t,s=2.6){this.toastEl.innerHTML=this.keys(t);this.toastEl.classList.add('on');clearTimeout(this._tt);this._tt=setTimeout(()=>this.toastEl.classList.remove('on'),s*1000);}
   /** 操作の案内。hint('{flute}で笛を吹く',5)。hint(null) で消す */

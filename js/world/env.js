@@ -18,7 +18,7 @@ export class Env{
       vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
       fragmentShader:`varying vec3 d;uniform vec3 a,b,s,sc;uniform float uT,night;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       void main(){vec3 v=normalize(d);float y=max(v.y,0.);float g=pow(y,.62);g=mix(g,floor(g*9.+n(v.xz*30.)*.35)/9.,.55);vec3 c=mix(b,a,clamp(g*1.25,0.,1.));
-      vec2 q=v.xz/(y+.22);float k=n(q*vec2(.7,2.6)+vec2(uT*.006,0.))*.6+n(q*vec2(1.7,6.)+vec2(uT*.01,3.))*.4;float cl=smoothstep(.60,.63,k)*smoothstep(.02,.16,y);c=mix(c,mix(b,vec3(1.),.45*(1.-night)),cl*.6);
+      float az=atan(v.x,v.z),yy=y*9.;vec2 q=vec2(cos(az),sin(az))*2.6;float k=n(q+vec2(uT*.006+floor(yy)*3.7,yy*1.9))*.55+n(q*2.3+vec2(uT*.01,yy*3.4+5.))*.45;float cl=smoothstep(.62,.645,k)*smoothstep(.03,.12,y)*(1.-smoothstep(.45,.7,y));c=mix(c,mix(b,vec3(1.),.45*(1.-night)),cl*.6);
       float sd=dot(v,s);c=mix(c,sc,smoothstep(.9975,.9979,sd));c+=sc*.14*smoothstep(.9,1.,sd);
       if(night>.01){vec2 st=floor(v.xz/(y+.4)*70.);c+=night*step(.992,h(st))*y*(.5+.5*sin(uT*2.+h(st+3.)*40.))*.8;}
       gl_FragColor=vec4(c,1.);

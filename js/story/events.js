@@ -18,7 +18,7 @@ export const EVENTS={
     S.goal('樋門にいるハマネと話す','樋門');G.ui.hint?.('{move} で歩く。海図は {map}',7);
     const h=G.actors['ハマネ'];await G.until(()=>near(G,h.pos,4.5));
     await S.scene(async()=>{
-      S.face('ハマネ','トセ');S.face('トセ','ハマネ');S.close('ハマネ');
+      S.face('ハマネ','トセ');S.face('トセ','ハマネ');S.close('ハマネ');await G.wait(.8);
       await S.say('ハマネ',['四十日だよ、トセ。','満ち潮ってのは、忘れ物をしても取りに戻るもんだ。','それが、来ない。']);
       S.close('トセ');await S.say('トセ',['樋門が錆びて、閉じたままだからじゃない？']);
       S.close('ハマネ');await S.say('ハマネ',['開けたって、水がなけりゃ同じさ。','……まあ、開けてごらん。その鉤棒は飾りじゃない。']);
