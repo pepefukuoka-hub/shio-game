@@ -28,7 +28,7 @@ export const EVENTS={
   async yui_gate(S,G,F){
     if(F.gate)return;F.gate=true;await G.wait(1.6);const a=S.at('樋門');
     if(!F.flute)await S.scene(async()=>{
-      S.face('トセ','ハマネ');G.cam.shot([a.x+2.4,a.y+2.2,a.z+2.6],[a.x,a.y+.3,a.z],1.2,42);
+      const h=G.anchors['土笛の窪み']||a;G.cam.shot([h.x-2.6,h.y+2.1,h.z+.9],[h.x,h.y+.1,h.z],1.2,42);
       await S.say('トセ',['底に、何か埋まってる。','……焼きものだ。穴が、六つ。']);
       G.audio.sfx('get');G.player.hasFlute=true;F.flute=true;G.player.anim='flute';S.close('トセ',2,.5);
       await S.say('',['土笛「ユルブエ」を見つけた。']);G.player.anim=null;

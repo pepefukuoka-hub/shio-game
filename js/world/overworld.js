@@ -14,8 +14,10 @@ export class Overworld extends Zone{
   reserve(x,z,r){this.reserved.push([x,z,r]);}
   free(x,z,m=0){return this.reserved.every(q=>Math.hypot(x-q[0],z-q[1])>q[2]+m);}
   weir(){ // 潮堰の石垣(中央以外は岩礁の上に低く)
-    const b=new Batch(),r=rnd(77);for(let z=-312;z<=312;z+=9){if(Math.abs(z)<30)continue;const h=this.land.at(0,z);b.rock(4+r()*3,PAL.iwa,{x:(r()-.5)*4,y:h-1,z:z+(r()-.5)*4,seed:z,sy:.8+r()*.6,ry:r()*6});if(r()<.4)b.rock(1.6+r()*2,0x6f6a63,{x:(r()-.5)*12,y:h-3,z,seed:z*2});}
-    this.group.add(b.mesh({outline:'thick',cast:false}));for(let z=-312;z<=312;z+=8)if(Math.abs(z)>26)this.box(0,-20,z,7,28,8.5,0,{noClimb:true});}
+    const b=new Batch(),r=rnd(77);for(let z=-312;z<=312;z+=9){if(Math.abs(z)<35)continue;const h=this.land.at(0,z);b.rock(4+r()*3,PAL.iwa,{x:(r()-.5)*4,y:h-1,z:z+(r()-.5)*4,seed:z,sy:.8+r()*.6,ry:r()*6});if(r()<.4)b.rock(1.6+r()*2,0x6f6a63,{x:(r()-.5)*12,y:h-3,z,seed:z*2});}
+    // 岩礁の両わきに打った杭と横木(台に近いほど新しい)
+    for(const s of[-1,1])for(let z=37;z<150;z+=2.6)for(const k of[-1,1]){if(r()<z/190)continue;const x=k*(5.6+r()*.5),h=this.land.at(x,s*z);b.cyl(.17,.22,5.2,r()<.5?PAL.kiDark:PAL.ki,{x,y:Math.max(h,1.5)+.4,z:s*z,rz:(r()-.5)*.14-k*.05,rx:(r()-.5)*.1,seg:6});if(r()<.75)b.box(.13,.24,2.9,PAL.ki,{x:x+k*.16,y:Math.max(h,1.5)+1.6+r()*.8,z:s*(z+1.3),rx:(r()-.5)*.12});}
+    this.group.add(b.mesh({outline:'thick',cast:false}));for(let z=-312;z<=312;z+=8)if(Math.abs(z)>34)this.box(0,-20,z,7,28,8.5,0,{noClimb:true});}
   scatter(){const r=rnd(4242),G=this.G;
     // 松
     const pine=new Batch().cyl(.1,.2,2.6,PAL.kiDark,{y:1.3,rz:.08,seg:7}).cyl(.07,.1,1.6,PAL.kiDark,{x:.22,y:3,rz:-.35,seg:6});for(const[x,y,z,s]of[[0,3.1,0,1.25],[.75,3.8,.1,1.05],[-.65,2.5,.25,.85],[.35,4.35,-.1,.7]])pine.sph(s,PAL.matsu,{x,y,z,sy:.38,seg:9,hs:6,shade:.42});
