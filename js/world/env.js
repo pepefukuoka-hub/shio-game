@@ -12,7 +12,7 @@ export const SKIES={
 const COL=['top','horizon','sun','hemiS','hemiG','sea'],NUM=['sunI','hemiI','near','far','az','el'];
 export class Env{
   constructor(G){this.G=G;const s=G.scene;this.cur={};for(const k of COL)this.cur[k]=C(SKIES.asa[k]);for(const k of NUM)this.cur[k]=SKIES.asa[k];this.sunDir=new THREE.Vector3(0,1,0);
-    this.sun=new THREE.DirectionalLight(0xffffff,2);this.sun.castShadow=true;const q=this.sun.shadow;q.mapSize.set(G.low?1024:2048,G.low?1024:2048);Object.assign(q.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:120});q.bias=-.0006;q.normalBias=.05;
+    this.sun=new THREE.DirectionalLight(0xffffff,2);this.sun.castShadow=true;const q=this.sun.shadow;q.mapSize.setScalar(G.low||G.weak?1024:2048);Object.assign(q.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:120});q.bias=-.0006;q.normalBias=.05;
     this.hemi=new THREE.HemisphereLight(0xffffff,0x888888,1);s.add(this.sun,this.sun.target,this.hemi);s.fog=new THREE.Fog(0xffffff,90,400);
     this.sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:this.cur.top},b:{value:this.cur.horizon},s:{value:this.sunDir},sc:{value:this.cur.sun},uT:{value:0},night:{value:0}},
       vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
