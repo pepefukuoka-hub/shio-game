@@ -5,24 +5,24 @@ import {PAL} from '../core/toon.js';
 // 決戦のガンジは dungeons/seki.js が mantle:null を足して使う
 export const CAST={
   // 17歳。樋門番(主人公)。player.js が使う
-  トセ:{hairStyle:'bob',hair:0x2b3150,band:PAL.shio,cheek:true,female:true,eye:'#2f5fa0',mark:PAL.shio,cuff:PAL.kinari,trim:PAL.aiDark,inner:PAL.kinari,hem:PAL.kinari,coat:.17,face:{jaw:.3}},
+  トセ:{idle:'shoulder',neck:0.9,leg:1.05,scale:0.94,headS:1.24,id:'tose',hairStyle:'bob',hair:0x2b3150,band:PAL.shio,cheek:true,female:true,eye:'#2f5fa0',mark:PAL.shio,cuff:PAL.kinari,trim:PAL.aiDark,inner:PAL.kinari,hem:PAL.kinari,coat:.17,face:{jaw:.3}},
   // 70代。先代の樋門番。綿入れの袖なし、もんぺ
-  ハマネ:{age:'old',female:true,scale:.93,leg:.86,wide:1.02,sh:.86,stoop:.62,headS:1.06,belly:.35,neck:.8,skin:0xdba783,hair:0xd9d6d2,hairStyle:'bun',tie:PAL.sabi,eye:'#4a4038',lid:.35,
+  ハマネ:{id:'hamane',age:'old',female:true,scale:0.88,leg:0.66,wide:1.02,sh:.86,stoop:.62,headS:1.75,belly:.35,neck:0.4,skin:0xdba783,hair:0xd9d6d2,hairStyle:'bun',tie:PAL.sabi,eye:'#4a4038',lid:.35,
     top:0x7d8794,inner:PAL.shio,trim:PAL.aiDark,vest:0x3a4a6a,vestLen:.1,bottom:0x4a5266,legs:'monpe',coat:.12,hem:0x5f6876,sleeves:'long',sash:PAL.sabi,apron:{color:PAL.kinari,len:.3,w:.85},face:{jaw:.2,w:1.04,cheek:.008},nose:1.15,idle:'behind'},
   // 9歳。低い島の子。丈の足りない色あせた着物、はだし、貝の首飾り
-  ソヨ:{age:'child',female:true,scale:.8,leg:.84,wide:.8,sh:.88,headS:1.24,neck:.8,arm:.92,skin:0xd99a6c,hair:0x5a3226,hairStyle:'child',band2:0xe8b33c,eye:'#8a4a1e',freckle:true,
+  ソヨ:{idle:'proud',id:'soyo',age:'child',female:true,scale:0.75,leg:0.7,wide:.8,sh:.88,headS:1.8,neck:0.5,arm:.92,skin:0xd99a6c,hair:0x5a3226,hairStyle:'child',band2:0xe8b33c,eye:'#8a4a1e',freckle:true,
     top:0xd9774a,inner:PAL.shio,trim:0x7a3a2a,hem:0x7a3a2a,sash:PAL.aiLight,coat:.27,flare:1.5,sleeves:'short',sleeveW:1.05,legs:'bare',feet:'bare',beads:true,face:{jaw:.14,w:1.03},nose:.75},
   // 鞴踏み。大柄、袖なし、煤けた長い前掛け、頭に手ぬぐい
-  クガ:{female:true,scale:1.14,wide:1.24,sh:1.16,arm:1.36,leg:1.0,headS:.93,handS:1.18,footS:1.05,neck:.9,bust:1.1,skin:0xc07f58,hair:0x4a2a26,hairStyle:'braid',tie:PAL.sabi,hat:'wrap',hatColor:0xb5532f,eye:'#7a3d1c',brow:1.35,eyeH:35,
-    top:0x4a3a3c,inner:0x4a3a3c,trim:0x2e2428,hem:0x2e2428,bottom:0x6a5a50,gaiter:0x2e2428,sash:0x2e2428,obi:true,coat:.12,sleeves:'none',cuff:0x5a412d,apron:{color:0xa8794c,soot:.75,bib:true,len:.46,w:1.15},soot:true,earring:PAL.wara,face:{jaw:.16,w:1.05},idle:'hipHands'},
+  クガ:{id:'kuga',female:true,scale:1.1,wide:1.24,sh:1.16,arm:1.36,leg:1.08,headS:1.04,handS:1.18,footS:1.05,neck:0.8,bust:1.1,skin:0xc07f58,hair:0x4a2a26,hairStyle:'braid',tie:PAL.sabi,hat:'wrap',hatColor:0xb5532f,eye:'#7a3d1c',brow:1.35,eyeH:35,
+    top:0x4a3a3c,inner:0x4a3a3c,trim:0x2e2428,hem:0x2e2428,bottom:0x6a5a50,gaiter:0x2e2428,sash:0x2e2428,obi:true,coat:.12,sleeves:'none',cuff:0x5a412d,apron:{color:0xa8794c,soot:.75,bib:true,len:.46,w:1.15},soot:true,earring:PAL.wara,face:{jaw:.16,w:1.05},idle:'hammer'},
   // 灯守。痩せて背が高い。くるぶしまでの長着と垂れ袖、首巻き、低い一つ結び
-  トモリ:{scale:1.13,wide:.78,sh:.84,leg:1.07,headS:.93,arm:.9,neck:1.5,stoop:.14,skin:0xe6c6a8,hair:0x59616f,hairStyle:'tail',tie:PAL.wara,eye:'#5f7f86',lid:.38,brow:.8,bags:true,
-    top:0x8fa3b0,inner:PAL.shio,trim:0x3c4a5e,hem:0x3c4a5e,bottom:0x3c4a5e,sash:0x3c4a5e,obi:true,coat:1,flare:.55,sleeves:'wide',sleeveW:1.08,scarf:PAL.wara,face:{jaw:.4,w:.93,len:1.06},nose:1.15,mouthW:.95,idle:'fold'},
+  トモリ:{id:'tomori',scale:1.06,wide:.78,sh:.84,leg:1.22,headS:1.02,arm:.9,neck:1.2,stoop:.14,skin:0xe6c6a8,hair:0x59616f,hairStyle:'tail',tie:PAL.wara,eye:'#5f7f86',lid:.38,brow:.8,bags:true,
+    top:0x8fa3b0,inner:PAL.shio,trim:0x3c4a5e,hem:0x3c4a5e,bottom:0x3c4a5e,sash:0x3c4a5e,obi:true,coat:1,flare:.55,sleeves:'wide',sleeveW:1.08,scarf:PAL.wara,face:{jaw:.4,w:.93,len:1.06},nose:1.15,mouthW:.95,idle:'staff'},
   // 潮番頭。50代。張った肩掛け、重い長衣、鍵束、結い上げた髪と短い髭、目の隈
-  ガンジ:{scale:1.17,wide:1.2,sh:1.12,arm:1.12,leg:1.02,headS:.92,handS:1.12,belly:.2,neck:.75,skin:0xc9936c,hair:0x4a4c56,hairStyle:'topknot',tie:PAL.sabi,beard:'full',eye:'#4a4a50',eyeH:26,lid:.3,stern:1,brow:1.7,bags:true,wrinkle:true,scar:true,
+  ガンジ:{idle:'bar',id:'ganji',scale:1.235,wide:1.2,sh:1.12,arm:1.12,leg:1.1,headS:0.94,handS:1.12,belly:.2,neck:0.6,skin:0xc9936c,hair:0x4a4c56,hairStyle:'topknot',tie:PAL.sabi,beard:'full',eye:'#4a4a50',eyeH:26,lid:.3,stern:1,brow:1.7,bags:true,wrinkle:true,scar:true,
     top:0x2a3346,inner:0xb9b2a2,trim:PAL.sabi,hem:PAL.sabi,bottom:0x23222b,gaiter:0x23222b,sash:PAL.sabi,obi:true,coat:.8,flare:1.1,sleeves:'long',cuffC:PAL.sabi,mantle:{color:0x3d4a5c,trim:PAL.shio,stripe:PAL.sabi,w:1.42,len:.27,notch:true},keys:true,face:{jaw:.08,w:1.03,len:1.02},nose:1.3,mouthW:1.2}
 };
-const v=o=>({villager:true,...o});
+const v=o=>({villager:true,headS:o.age==='child'?1.6:1.25,...o});
 /** 村人10種。VILLAGERS[i] か VILLAGERS.find(q=>q.id==='…') */
 export const VILLAGERS=[
   v({id:'塩とりの男',skin:0xd39a70,hair:0x2b2a30,hairStyle:'short',band:PAL.wara,scale:1.05,wide:1.06,sh:1.06,arm:1.1,top:PAL.kinari,inner:PAL.kinari,trim:0x8a7a5e,hem:0x8a7a5e,bottom:PAL.ai,coat:.1,stubble:true}),
@@ -33,6 +33,6 @@ export const VILLAGERS=[
   v({id:'貝むきの婆',age:'old',female:true,skin:0xd8a580,hair:0xbfbabb,hairStyle:'bun',hat:'cloth',hatColor:0x5a6f8c,scale:.92,leg:.88,stoop:.5,belly:.4,top:0x8a5a4a,trim:PAL.kinari,hem:0x5a382e,bottom:0x3d4452,legs:'monpe',sleeves:'long',coat:.13,apron:{color:0xb8ad95,len:.3,w:.9}}),
   v({id:'荷運びの大男',skin:0xc08a62,hair:0x26242a,hairStyle:'topknot',beard:'mustache',scale:1.16,wide:1.28,sh:1.12,arm:1.3,belly:.8,headS:.95,top:0x35506e,inner:0xd8c9a8,trim:PAL.kinari,hem:PAL.kinari,bottom:0x3a3a44,coat:.12,brow:1.5}),
   v({id:'糸つむぎの娘',female:true,cheek:true,skin:0xeab892,hair:0x2e2632,hairStyle:'long',scale:.98,wide:.93,top:0xc98a7a,inner:PAL.shio,trim:PAL.shio,hem:0x8a4a48,sash:PAL.ai,obi:true,coat:.86,flare:.7,sleeves:'wide',bottom:PAL.kinari}),
-  v({id:'わんぱく',age:'child',skin:0xdc9f72,hair:0x33272a,hairStyle:'short',vol:1.2,scale:.76,leg:.84,wide:.84,sh:.88,headS:1.22,neck:.8,top:PAL.aiLight,trim:PAL.ai,hem:PAL.ai,coat:.18,legs:'bare',feet:'bare',freckle:true,face:{jaw:.14}}),
+  v({id:'わんぱく',age:'child',skin:0xdc9f72,hair:0x33272a,hairStyle:'short',vol:1.2,scale:.76,leg:.84,wide:.84,sh:.88,neck:.8,top:PAL.aiLight,trim:PAL.ai,hem:PAL.ai,coat:.18,legs:'bare',feet:'bare',freckle:true,face:{jaw:.14}}),
   v({id:'帳場の男',skin:0xe2b38d,hair:0x55525a,hairStyle:'topknot',beard:'mustache',scale:1.02,wide:.94,belly:.3,top:0x596a5a,inner:PAL.shio,trim:0x2f3a34,hem:0x2f3a34,vest:0x3a3a48,vestLen:.16,sash:PAL.wara,obi:true,coat:.88,flare:.6,sleeves:'long',lid:.25,wrinkle:true})
 ];
