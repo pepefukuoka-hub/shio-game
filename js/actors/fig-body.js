@@ -5,15 +5,20 @@
 //  揺れる骨: cape→cape2→cape3(chest の子。背の布・外套) / sleeveL sleeveR(fore の子。袖の下がり) / tail(hip の子。腰の前の帯の端・抜いた袖)
 //  重みは S.chain('cape',y) か [['foreL',.6],['sleeveL',.4]] のように渡す。袖は腕寄り=fore、下端=sleeve へ増やす
 //  骨の置き場所と長さは設定で変えられる: capeSeg(1節の長さ .2) capeAt([x,y,z] chest から) sleeveAt([外,y,z] 肘から) tailAt([x,y,z] hip から)
+// 主要6人(o.id)の服は outfits.js。ここには胴の断面・手・足・首と、村人の服だけがある。cast.js の色や apron/mantle などの服の項目は6人には効かない
 // 手足: 手首は J.handL、足首は地面から .05。腕の長さは armLen(.88〜1.15)で変える。関節の位置をここで動かさない
 // 頭と首の境目は J.neck.y+.045 より上が首。髪・帽子・首巻きより上は fig-head.js の担当。書き方の約束は fig-core.js の先頭
 import * as THREE from 'three';
 import {Batch,PAL} from '../core/toon.js';
 import {L,cl,sm,PI,row,mixHex} from './fig-core.js';
+import {OUTFITS} from './outfits.js';
 /** 体と服 */
-export function body(S){const o=this.o,J=this.J,W=o.wide,D=(1+W)/2,HY=this.HY,SH=J.armL.x,V=(x,y,z)=>new THREE.Vector3(x,y,z),coat=o.coat||0,skirtLen=coat?L(.1,this.l1+this.l2+.0,cl(coat)):.0,hem=HY-skirtLen-.02*(coat>0),bl=o.belly,bu=o.bust;
+const vivid=c=>{const q=new THREE.Color(c),h={};q.getHSL(h);return q.setHSL(h.h,Math.min(1,h.s*1.22),h.s>.08?Math.min(.9,h.l*1.05):h.l).getHex();};
+export function body(S){const O=OUTFITS[this.o.id],vl=this.o.villager,o=O?{...this.o,...O.base}:{...this.o},J=this.J,W=o.wide,D=(1+W)/2,HY=this.HY,SH=J.armL.x,V=(x,y,z)=>new THREE.Vector3(x,y,z),coat=o.coat||0,skirtLen=coat?L(.1,this.l1+this.l2+.0,cl(coat)):.0,hem=HY-skirtLen-.02*(coat>0),bl=o.belly,bu=o.bust;
+    if(vl){for(const q of['top','bottom','sash','trim','hem','vest','gaiter'])if(o[q]!==undefined&&o[q]!==null)o[q]=vivid(o[q]);if(o.apron)o.apron={...o.apron,color:vivid(o.apron.color)};}
     // 胴の断面 [上からの距離, 横, 奥, 前へのずれ]
     const top=J.neck.y+.045,R=[[top,.05*W,.05,.0],[top-.03,.066*W,.058,-.004],[top-.055,SH*.72,.07*D,-.006],[top-.085,SH*.98,.082*D,-.004],[top-.13,SH*1.02,.098*D,.002+bu*.006],[top-.21,SH*.93,.1*D+bu*.012,.004+bu*.012],[HY+.24,.128*W+bl*.02,.092*D+bl*.03,.004+bl*.03],[HY+.14,.124*W+bl*.045-bu*.006,.09*D+bl*.05,.004+bl*.05],[HY+.06,.142*W+bl*.03,.104*D+bl*.03,bl*.03],[HY-.03,.158*W+bl*.01,.118*D+bl*.015,bl*.01]];
+    if(O?.torso)O.torso(R,{top,HY,SH,W,D});
     if(coat){const f=.02+.05*cl(coat)*(o.flare??1);R.push([HY-.14,.17*W+f*.4,.13*D+f*.45,.0],[Math.min(hem,HY-.15),.17*W+f,.128*D+f*1.1,.0]);}else R.push([HY-.09,.13*W,.1*D,0],[HY-.115,.02,.02,0]);
     const RR=R.map(r=>[-r[0],...r.slice(1)]).sort((a,b)=>a[0]-b[0]),y0=-RR[0][0],y1=-RR[RR.length-1][0];
     // 断面の表と同じ格子で面を作り、上にのせる物も同じ格子から位置を取る(めり込みとちらつきを防ぐ)
@@ -23,11 +28,21 @@ export function body(S){const o=this.o,J=this.J,W=o.wide,D=(1+W)/2,HY=this.HY,SH
     const nv=ys.length-1,dark=mixHex(o.top,0x101828,.35),hemC=o.hem??dark,vb=J.chest.y-.02;
     // 襟の線(中心からの角度)。合わせは右前
     const lapel=y=>{const k=cl((top-.03-y)/(top-.03-(HY+.14)));return L(.86,.04,Math.pow(k,.55));};
+    // 胴に沿う帯
+    const strip=(pts,w,h,col,lift=.004,oo)=>S.tube(pts.map(([a,y,ww,up])=>{const l=lift+(up||0),p=bp(a,y,l),q=bp(a,y,l+.02),e=bp(a,y-.01,l),r=V(q[0]-p[0],0,q[2]-p[2]).normalize();const t=V(e[0]-p[0],e[1]-p[1],e[2]-p[2]).normalize();r.addScaledVector(t,-r.dot(t)).normalize();return{p:V(...p),o:r,w:ww??w,h,k:wB(...p)};}),col,null,{seg:6,...oo});this.strip=strip;
+    // 手:大きめのミトン。4本の指はひとかたまりで軽く握り、親指を前に立てる。棒は手の (0,-.05,.02) を z の向きに通る
+    const hand=(s,c=o.skin,m=1)=>{const sg=s==='L'?1:-1,q=m*(.9+.1*W)*(o.age==='child'?.92:1)*(o.handS||1)*1.16,h=new Batch().sph(.034,c,{y:-.03,sx:.8,sy:1.12,sz:1.08,seg:9,hs:6,shade:.05}).sph(.033,c,{x:-sg*.007,y:-.071,z:.002,sx:.95,sy:.78,sz:1.2,rz:sg*.35,seg:9,hs:5,shade:.12}).capsule(.0128,.03,c,{x:-sg*.02,y:-.046,z:.034,rx:-.5,rz:-sg*.55,seg:6,cs:2,shade:.05});S.prim('hand'+s,h,{s:q});};
+    // 足:足首は地面から.05
+    const foot=s=>{const sg=s==='L'?1:-1,N=J['foot'+s],ft=this.ft,g=(x,y,z)=>[x*ft,y,z*ft],fk=o.feet==='bare'?o.skin:o.tabi??PAL.kinari,foot=(e,yA,yB,col,oo)=>S.grid(12,5,(u,v)=>{const t=u*PI*2,cz=Math.cos(t),sx=Math.sin(t),k=Math.sin(L(.18,1,v)*PI/2),w=.036+.008*cz,toe=cz>0?.125:.052,hh=cz>0?1-.45*cz:1;const y=L(yA*hh*(1-.55*(1-Math.cos(L(0,1,v)*1.2))),yB,v);return g(sx*(w+e)*(v<.01?.0:k)+(cz>0?-sg*.006*cz:0),y,(cz*(toe+e)+.012)*(v<.01?.0:k));},col,'foot'+s,{at:N,...oo});
+      foot(0,.022,-.04,fk);if(o.feet!=='bare'){S.grid(12,3,(u,v)=>{const t=u*PI*2,cz=Math.cos(t),e=v<.01||v>.99?0:1;return g(Math.sin(t)*(.047+.007*cz)*e,v<.5?-.034:-.05,(cz*(cz>0?.14:.062)+.012)*e);},o.sole??PAL.wara,'foot'+s,{at:N});
+        S.prim('foot'+s,new Batch().box(.012,.014,.075,o.strap??PAL.sabi,{x:.02,y:-.002,z:.062,ry:-.45,rx:.32}).box(.012,.014,.075,o.strap??PAL.sabi,{x:-.02,y:-.002,z:.062,ry:.45,rx:.32}).cyl(.041,.043,.014,o.strap??PAL.sabi,{y:.012,seg:10}),{noOl:true});}};
+    // 首
+    const neckSkin=()=>S.grid(12,4,(u,v)=>{const a=(u-.5)*PI*2,r=.043*(1+(W-1)*.7)*L(.98,1.15,v);return[r*Math.sin(a),L(J.head.y+.035,top-.02,v),r*Math.cos(a)+L(.006,.0,v)];},o.skin,(x,y)=>{const k=sm(J.neck.y,J.head.y,y);return[['neck',1-k*.4],['head',k*.4]];},{noOl:true,sh:(u,v)=>L(.72,.95,v)});
+    if(O){O.dress(S,{fig:this,o,J,W,D,HY,SH,top,bp,wB,strip,hand,foot,neckSkin,SEG,ys});return;}
     S.grid(SEG,nv,(u,v)=>bp((u-.5)*PI*2,ys[Math.round(v*nv)]),(u,v)=>{const a=(u-.5)*PI*2,j=Math.floor(v*nv),y=(ys[j]+ys[j+1])/2;if(y>top-.025)return o.skin;if(coat&&j===nv-1)return hemC;return coat?o.top:y<HY+.09?o.bottom:o.top;},wB,{sh:(u,v)=>1-.16*sm(.45,1,v)});
     // 胸元(肌と肌着)。襟の内側にぴったり合わせた一枚
     const yn=[top-.018,...ys.filter(y=>y<top-.022&&y>HY+.125&&Math.abs(y-top+.082)>.006),top-.082,HY+.12].sort((a,b)=>b-a),nn=yn.length-1;S.grid(8,nn,(u,v)=>{const y=yn[Math.round(v*nn)],q=(lapel(y)+.05)*(u-.5)*2;return bp(q,y,.0035);},(u,v)=>yn[Math.floor(v*nn)]>top-.081?o.skin:o.inner,wB,{noOl:true});
     // 襟
-    const strip=(pts,w,h,col,lift=.004,n=pts.length)=>S.tube(pts.map(([a,y,ww,up])=>{const l=lift+(up||0),p=bp(a,y,l),q=bp(a,y,l+.02),e=bp(a,y-.01,l),r=V(q[0]-p[0],0,q[2]-p[2]).normalize();const t=V(e[0]-p[0],e[1]-p[1],e[2]-p[2]).normalize();r.addScaledVector(t,-r.dot(t)).normalize();return{p:V(...p),o:r,w:ww??w,h,k:wB(...p)};}),col,null,{seg:6});this.strip=strip;
     const collar=(s,yE,aE)=>{const P=[[s*PI*.99,top-.008,0,.012],[s*2.3,top-.014,0,.012],[s*1.6,top-.02,0,.012],[s*1.15,top-.03,0,.008]].map(q=>[q[0],q[1],undefined,q[3]]);for(let i=1;i<=8;i++){const y=L(top-.045,yE,i/8);P.push([s*lapel(y),y]);}return P;};
     strip([[-.7,top-.07],[-.35,top-.082],[0,top-.09],[.35,top-.082],[.7,top-.07]],.008,.003,mixHex(o.inner,PAL.ai,.3),.003);
     const lowY=HY+.13;for(const s of[-1,1])strip(collar(s,lowY),.017*D,.007,o.trim,s>0?.005:.009);
@@ -52,8 +67,7 @@ export function body(S){const o=this.o,J=this.J,W=o.wide,D=(1+W)/2,HY=this.HY,SH
         else if(cov==='wide')rows.push([A.y-.15,.055*q,.068*q,.006,-.008],[F.y,.055*q,.085*q,.008,-.022],[F.y-.08,.054*q,.105*q,.01,-.04],[e+.04,.054*q,.118*q,.012,-.052],[e+.035,.054*q,.118*q,.012,-.052],[e,.054*q,.12*q,.012,-.054],[e+.002,.04*q,.1*q,.012,-.05],[e+.05,.03*q,.03*q,.01,-.01]);
         else rows.push([A.y-.15,.048*q,.053*q,.003],[F.y+.03,.044*q,.047*q],[F.y-.03,.044*q,.048*q],[F.y-.1,.042*q,.045*q],[e+.03,.041*q,.044*q],[e+.025,.041*q,.044*q],[e,.041*q,.044*q],[e+.002,.028*q,.03*q],[e+.03,.024,.024]);
         const n=rows.length-1;limb(rows,12,(u,v)=>{const j=Math.floor(v*n);return j===n-3?(o.cuffC??hemC):j>n-3?mixHex(C,0,.45):C;},wS,{sh:(u,v)=>1-.12*v});}
-      // 手:軽く握る
-      const q=(.9+.1*W)*(o.age==='child'?.9:1)*(o.handS||1),h=new Batch().sph(.03,o.skin,{y:-.035,sx:.82,sy:1.25,sz:1.05,seg:9,hs:6,shade:.05}).capsule(.0145,.03,o.skin,{x:-sg*.004,y:-.07,z:.012,rx:PI/2,seg:6,cs:2,shade:.05}).capsule(.0105,.026,o.skin,{x:-sg*.016,y:-.04,z:.026,rx:-.5,rz:-sg*.3,seg:6,cs:2,shade:.05});S.prim('hand'+s,h,{s:q});
+      hand(s);
       // 脚
       const Lg=J['leg'+s],K=J['shin'+s],N=J['foot'+s],lw=(W-1)*.7+1,x0=Lg.x,wL=(x,y)=>{const d=HY-.01-y,g=sm(0,.16,d),k=sm(K.y+.055,K.y-.055,y),n=0;return[['hip',1-g],['leg'+s,g*(1-k)],['shin'+s,g*k]];};
       const baggy=o.legs==='monpe',bareL=o.legs==='bare',C=bareL?o.skin:o.bottom,tY=coat?Math.min(HY-.02,Math.max(hem+.13,K.y-.1)):HY-.005,rr=[[tY,.001,.001,0]];
@@ -62,10 +76,7 @@ export function body(S){const o=this.o,J=this.J,W=o.wide,D=(1+W)/2,HY=this.HY,SH
       const pt=(u,y,e=0)=>{const r=row(TT,-y),t=(u-.5)*PI*2;return[x0+(r[1]*f*lw+e)*Math.sin(t),y,(r[2]*f*lw+e)*Math.cos(t)+r[3]];};
       S.grid(11,yy.length-1,(u,v)=>{const j=Math.round(v*(yy.length-1));return j?pt(u,yy[j]):[x0,tY+.01,0];},C,wL,{sh:(u,v)=>1-.12*v});
       if(!bareL&&!baggy&&o.gaiter!==null){const a=K.y-.07,b=N.y+.02;S.grid(11,6,(u,v)=>pt(u,L(a,b,v),v<.01||v>.99?.001:.006),(u,v)=>v<.17?o.trim:o.gaiter,wL);}
-      // 足:足首は地面から.05
-      const ft=this.ft,g=(x,y,z)=>[x*ft,y,z*ft],fk=o.feet==='bare'?o.skin:PAL.kinari,foot=(e,yA,yB,col,oo)=>S.grid(12,5,(u,v)=>{const t=u*PI*2,cz=Math.cos(t),sx=Math.sin(t),k=Math.sin(L(.18,1,v)*PI/2),w=.036+.008*cz,toe=cz>0?.125:.052,hh=cz>0?1-.45*cz:1;const y=L(yA*hh*(1-.55*(1-Math.cos(L(0,1,v)*1.2))),yB,v);return g(sx*(w+e)*(v<.01?.0:k)+(cz>0?-sg*.006*cz:0),y,(cz*(toe+e)+.012)*(v<.01?.0:k));},col,'foot'+s,{at:N,...oo});
-      foot(0,.022,-.04,fk);if(o.feet!=='bare'){S.grid(12,3,(u,v)=>{const t=u*PI*2,cz=Math.cos(t),e=v<.01||v>.99?0:1;return g(Math.sin(t)*(.047+.007*cz)*e,v<.5?-.034:-.05,(cz*(cz>0?.14:.062)+.012)*e);},PAL.wara,'foot'+s,{at:N});
-        S.prim('foot'+s,new Batch().box(.012,.014,.075,o.strap??PAL.sabi,{x:.02,y:-.002,z:.062,ry:-.45,rx:.32}).box(.012,.014,.075,o.strap??PAL.sabi,{x:-.02,y:-.002,z:.062,ry:.45,rx:.32}).cyl(.041,.043,.014,o.strap??PAL.sabi,{y:.012,seg:10}),{noOl:true});}
+      foot(s);
     }
     // 背の印:潮位の目盛り
     if(o.mark)[[.0,.05],[.045,.034],[.09,.05],[.135,.022]].forEach(([d,w])=>{const y=top-.115-d;strip([[PI-w/.13,y],[PI,y],[PI+w/.13,y]].map(([a,y])=>[a,y]),.007,.0025,o.mark,.002);});
@@ -76,6 +87,5 @@ export function body(S){const o=this.o,J=this.J,W=o.wide,D=(1+W)/2,HY=this.HY,SH
     if(o.beads){const b=new Batch();for(let i=0;i<7;i++){const a=(i-3)*.27,p=bp(a,top-.08-.035*Math.cos(a*1.6),.017);b.sph(.011,i%3?PAL.shio:PAL.sabi,{x:p[0]-J.chest.x,y:p[1]-J.chest.y,z:p[2],seg:6,hs:4});}S.prim('chest',b);}
     if(o.keys){const p=bp(-.75,HY+.06,.02),b=new Batch().geo(new THREE.TorusGeometry(.035,.005,5,12),0x59616b,{ry:-.7});for(let i=0;i<4;i++)b.box(.011,.085,.006,i%2?0x59616b:PAL.sabi,{x:-.02+i*.012,y:-.07-.008*(i%2),z:.012*(i-1.5),rz:(i-1.5)*.16});S.prim('hip',b,{at:V(...p)});}
     if(o.pouch){const p=bp(1.15,HY+.05,.03);S.prim('hip',new Batch().sph(.045,o.pouch,{y:-.02,sy:1.15,sz:.8,seg:9}).cyl(.022,.03,.02,PAL.sumi,{y:.03}),{at:V(...p)});}
-    // 首
-    S.grid(12,4,(u,v)=>{const a=(u-.5)*PI*2,r=.043*(1+(W-1)*.7)*L(.98,1.15,v);return[r*Math.sin(a),L(J.head.y+.035,top-.02,v),r*Math.cos(a)+L(.006,.0,v)];},o.skin,(x,y)=>{const k=sm(J.neck.y,J.head.y,y);return[['neck',1-k*.4],['head',k*.4]];},{noOl:true,sh:(u,v)=>L(.72,.95,v)});
+    neckSkin();
   }
