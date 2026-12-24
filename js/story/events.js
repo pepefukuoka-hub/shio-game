@@ -15,7 +15,7 @@ export const EVENTS={
       S.close('トセ',2.4,.8,1.6);G.player.anim=null;G.player.fig.express('sad');
       await S.say('トセ',['……今日も、白くならない。','ばあちゃん、樋門を見るって言ってたな。']);G.player.fig.express('calm');
     });
-    S.goal('樋門にいるハマネと話す','樋門');G.ui.hint?.('歩く：スティック / WASD　視点：ドラッグ',7);
+    S.goal('樋門にいるハマネと話す','樋門');G.ui.hint?.('{move} で歩く。海図は {map}',7);
     const h=G.actors['ハマネ'];await G.until(()=>near(G,h.pos,4.5));
     await S.scene(async()=>{
       S.face('ハマネ','トセ');S.face('トセ','ハマネ');S.close('ハマネ');
@@ -36,7 +36,7 @@ export const EVENTS={
       await S.say('ハマネ',['……いや。吹くなら、高く吹きな。低くは、よしておくれ。']);
       await S.say('トセ',['知ってるの？ これ。']);await S.say('ハマネ',['風の音がするねえ。'],'closed');
     });
-    S.goal('笛を高く吹いて、西の潮を満たす','樋門');G.ui.hint?.('笛を押し続けて、上へ。高い音で西が満ちる',9);
+    S.goal('笛を高く吹いて、西の潮を満たす','樋門');G.ui.hint?.('{flute} を押し続けて、上へ。高い音で西が満ちる',9);
     await G.until(()=>!G.cutscene&&G.tide.west>-.35);
     await S.scene(async()=>{
       const b=S.at('塩田');G.audio.sfx('water_up');G.cam.shot([b.x+20,b.y+11,b.z+16],[b.x-4,b.y,b.z-6],1.8,48);await G.wait(1.8);
@@ -78,7 +78,7 @@ export const EVENTS={
     S.goal('三夜の炉へ入る','炉の口');
   },
   async enter_ro(S,G,F){await G.go('ro');if(!F.ro_seen){F.ro_seen=true;await G.ui.title('三夜の炉','',2.2);}},
-  async ro_tool(S,G,F){F.fuigo=true;},
+  async ro_tool(S,G,F){F.fuigo=true;S.give('fuigo');},
   async ro_clear(S,G,F){
     if(F.ro_clear)return;F.ro_clear=true;F.boat=true;F.ch=3;F.sky='yuu';reward(G);
     await G.go('umi',before(S.at('クガの鍛冶場')));S.stage();
@@ -111,7 +111,7 @@ export const EVENTS={
     F.tou_open=true;S.goal('灯明の塔をのぼる','塔の口');
   },
   async enter_tou(S,G,F){await G.go('tou');if(!F.tou_seen){F.tou_seen=true;await G.ui.title('呼ばぬ灯','',2.2);}},
-  async tou_tool(S,G,F){F.toko=true;},
+  async tou_tool(S,G,F){F.toko=true;S.give('toko');},
   async tou_clear(S,G,F){
     if(F.tou_clear)return;F.tou_clear=true;F.ch=4;F.sky='yoru';reward(G);const k=S.at('塔の口');await G.go('umi',{...k});S.stage();
     await S.scene(async()=>{
@@ -156,7 +156,7 @@ export const EVENTS={
   },
   async seki_clear(S,G,F){
     F.ch=6;F.tideHold=true;G.tide.hold=true;F.sky='yuu';const P=G.player;P.hp=P.maxHp;G.ui.hp();
-    const a=S.at('堰の上'),z=G.zones.umi;await G.go('umi',{...a});S.clear();G.env.set('yuu',0);G.audio.music('gasso');
+    const a=S.at('堰の上'),z=G.zones.umi;await G.go('umi',{...a});S.clear();S.peace();G.env.set('yuu',0);G.audio.music('gasso');
     const who=[['クガ',.30],['トモリ',.72],['ソヨ',.88],['ハマネ',.16],['ガンジ',.45]];
     who.forEach((w,i)=>{const g=(i-2)*.62+a.ry,x=a.x+Math.sin(g)*5.2,zz=a.z+Math.cos(g)*5.2;S.put(w[0],{x,z:zz,y:z.floor(x,zz,a.y+1.5).y,ry:g+Math.PI},{mute:true});});
     await S.scene(async()=>{
@@ -171,7 +171,7 @@ export const EVENTS={
     for(let i=0;i<5;i++){
       const n=who[i][0],A=G.actors[n];S.goal(`${n}の音に合わせる（${i+1}／5）`);G.goalPos=A.pos.clone();let ok=false;
       const r={pos:A.pos.clone(),r:12,tone:who[i][1],onResonate:()=>{ok=true;}};z.resonators.push(r);A.pose='flute';G.fx.ring(A.pos.x,A.pos.y+1.2,A.pos.z,0xf7f4ea,3);
-      await G.until(()=>ok);z.resonators.splice(z.resonators.indexOf(r),1);G.audio.mus?.join?.(i);
+      await G.until(()=>ok);z.resonators.splice(z.resonators.indexOf(r),1);G.audio.music.join?.([1,2,3,0,4][i]);
       const t0=G.tide.t,b0=G.tide.base;let k=0;await G.until(dt=>{k=Math.min(1,k+dt/1.6);G.tide.t=t0*(1-k*.4);G.tide.base=b0*(1-k*.35);return k>=1;});
       await S.scene(async()=>{S.close(n);await S.say(n,after[n],n==='ハマネ'||n==='ガンジ'?'closed':'smile');});
     }
@@ -195,8 +195,8 @@ export const EVENTS={
 export async function lesson(S,G,F){
   if(F.lesson)return;const a=S.at('北の口');await G.until(()=>near(G,a,13));
   const e=spawnEnemy(G.zones.umi,'nuigara',a.x,a.y,a.z-3,{});F.lesson=true;if(!e)return;
-  G.ui.hint?.('見すえ(Q)で相手をとらえる。長く押して離す「払い」で、硬い殻を割る',8);await G.until(()=>e.dead||G.over);
-  if(e.dead){await G.wait(.8);G.ui.hint?.('転がる(Shift)でかわす。受ける(K)を直前に合わせると、相手がよろける',7);}
+  G.ui.hint?.('{focus} で相手をとらえる。{attack} を長く押して離すと、硬い殻が割れる',8);await G.until(()=>e.dead||G.over);
+  if(e.dead){await G.wait(.8);G.ui.hint?.('{roll} でかわす。{guard} を直前に合わせると、相手がよろける',7);}
 }
 export async function arrive(S,G){const a=S.at('沈め島の村');await G.until(()=>near(G,a,22));S.event('shizume');}
 export function stone(S,G){const a=S.at('クガの鍛冶場');G.zones.umi.resonators.push({pos:new THREE.Vector3(a.x+2.6,a.y,a.z+1.2),r:7,tone:.68,onResonate:()=>S.event('ishi')});}

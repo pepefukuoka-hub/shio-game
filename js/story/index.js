@@ -61,7 +61,21 @@ export class Story{
     const G=this.G,L=(east?LOW:HOME)(G,G.flags.ch),label=east?'島の人':'村の人';
     await this.scene(async()=>{this.face('トセ',name);this.face(name,'トセ');this.close(name);G.actors[label]=G.actors[name];await this.say(label,L[i%L.length]);delete G.actors[label];});
   }
-  enemies(){const z=this.G.zones.umi;if(this.spawned)return;this.spawned=true;for(const s of z.enemySpots||[])spawnEnemy(z,s.type,s.x,s.y??z.land.at(s.x,s.z),s.z,{...s});}
+  enemies(){const z=this.G.zones.umi;if(this.spawned||this.G.flags.ch>5)return;this.spawned=true;for(const s of z.enemySpots||[])spawnEnemy(z,s.type||s.kind,s.x,s.y??z.land.at(s.x,s.z),s.z,{...s});}
+  /** 合奏からあとは、海から敵がいなくなる */
+  peace(){const z=this.G.zones.umi;for(const e of[...z.entities])if(e.onHit&&!e.fig)e.remove?e.remove():z.removeEntity(e);}
+  give(n){const P=this.G.player;if(!P.tools.includes(n))P.tools.push(n);P.tool=n;}
+  /** 土地ごとの曲・環境音・戦いの層 */
+  sound(){
+    const G=this.G,z=G.zones.umi;let near=0,k=0;
+    z.onUpdate(dt=>{
+      if((k-=dt)>0)return;k=.5;const P=G.player.pos,F=G.flags;if(!F.ch||F.ch===6||G.zone!==z)return;
+      const foe=z.entities.some(e=>e.onHit&&!e.dead&&e.lockable&&e.pos.distanceTo(P)<11);near+=((foe?1:0)-near)*.35;G.audio.music.layer?.('tatakai',near<.05?0:near);
+      const isle=[['irihama',-185,122,82],['kanna',-175,-130,82],['tomyo',172,-132,66],['shizume',185,125,72]].find(i=>Math.hypot(P.x-i[1],P.z-i[2])<i[3]);
+      const n=F.ch===5?'arashi':isle?isle[0]:'umi';if(n===this.next)this.held+=.5;else{this.next=n;this.held=0;}
+      if(this.held>=2&&!G.cutscene)G.audio.music(n);G.audio.ambient?.(isle?(F.sky==='yoru'?'nami+mushi':'nami'):'nami+kaze');
+    });
+  }
   lesson(){return lesson(this,this.G,this.G.flags);} arrive(){return arrive(this,this.G);} stone(){stone(this,this.G);}
   /** 船着きの近くの、いつでも浮く深さに舟をつなぐ */
   moorNear(n){
@@ -82,7 +96,7 @@ export async function startStory(G){
     const O=await opt('../ui/over.js'),r=O.overScreen?await O.overScreen(G):'retry';if(r==='title')return location.reload();
     await G.fade(.6,()=>{const P=G.player,s=G.checkpoint||P.lastSafe;P.hp=P.maxHp;G.ui.hp();P.inv=1.5;P.set('move');P.place(s.x,s.y,s.z,s.ry||0);G.zone.onRetry?.();});
   };
-  G.ui.show(true);S.crowd();const d=mode==='continue'&&hasSave()?load(G):null;
+  G.ui.show(true);S.crowd();S.sound();const d=mode==='continue'&&hasSave()?load(G):null;
   if(d){S.stage();const s=d.zone==='seki';await G.go(s?'umi':d.zone,s?S.at('堰の上'):d.at);S.resume();}else{clearSave();S.event('begin');}
   const keep=()=>{if(!G.cutscene&&!G.over&&!G.paused&&G.flags.ch&&G.flags.ch!==6)save(G);};setInterval(keep,8000);addEventListener('pagehide',keep);
 }
