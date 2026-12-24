@@ -5,13 +5,13 @@ import {PAL} from '../core/toon.js';
 // prop: 手に持つ小道具(fig-props.js) / idle: いつもの構え / talkPose: 会話のときの構え。決戦のガンジは dungeons/seki.js が prop:null battle:true を足して使う
 export const CAST={
   // 17歳。樋門番(主人公)。player.js が使う
-  トセ:{capeAt:[0,-.2,-.12],capeSeg:.1,tailAt:[-.15,.1,-.09],footS:1.15,tiesSeg:.32,idle:'shoulder',neck:0.9,leg:1.05,scale:0.94,headS:1.24,id:'tose',hairStyle:'bob',hair:0x2b3150,band:PAL.shio,cheek:true,female:true,eye:'#2f5fa0',mark:PAL.shio,cuff:PAL.kinari,trim:PAL.aiDark,inner:PAL.kinari,hem:PAL.kinari,coat:.17,face:{jaw:.3}},
+  トセ:{nose:.3,capeAt:[0,-.2,-.12],capeSeg:.1,tailAt:[-.15,.1,-.09],footS:1.15,tiesSeg:.32,idle:'shoulder',neck:0.9,leg:1.05,scale:0.94,headS:1.24,id:'tose',hairStyle:'bob',hair:0x2b3150,band:PAL.shio,cheek:true,female:true,eye:'#2f5fa0',mark:PAL.shio,cuff:PAL.kinari,trim:PAL.aiDark,inner:PAL.kinari,hem:PAL.kinari,coat:.17,face:{jaw:.3}},
   // 70代。先代の樋門番。綿入れの袖なし、もんぺ
-  ハマネ:{footS:1.12,hairAt:[0,.44,-.035],id:'hamane',prop:'imo',age:'old',female:true,scale:0.88,leg:0.66,wide:1.02,sh:.86,stoop:.62,headS:1.75,belly:.35,neck:0.4,skin:0xdba783,hair:0xd9d6d2,hairStyle:'bun',tie:PAL.sabi,eye:'#4a4038',lid:.35,
-    top:0x7d8794,inner:PAL.shio,trim:PAL.aiDark,vest:0x3a4a6a,vestLen:.1,bottom:0x4a5266,legs:'monpe',coat:.12,hem:0x5f6876,sleeves:'long',sash:PAL.sabi,apron:{color:PAL.kinari,len:.3,w:.85},face:{jaw:.2,w:1.04,cheek:.008},nose:1.15,idle:'behind'},
+  ハマネ:{nose:.3,footS:1.12,hairAt:[0,.44,-.035],id:'hamane',prop:'imo',age:'old',female:true,scale:0.88,leg:0.66,wide:1.02,sh:.86,stoop:.62,headS:1.75,belly:.35,neck:0.4,skin:0xdba783,hair:0xd9d6d2,hairStyle:'bun',tie:PAL.sabi,eye:'#4a4038',lid:.35,
+    top:0x7d8794,inner:PAL.shio,trim:PAL.aiDark,vest:0x3a4a6a,vestLen:.1,bottom:0x4a5266,legs:'monpe',coat:.12,hem:0x5f6876,sleeves:'long',sash:PAL.sabi,apron:{color:PAL.kinari,len:.3,w:.85},face:{jaw:.2,w:1.04,cheek:.008},idle:'behind'},
   // 9歳。低い島の子。丈の足りない色あせた着物、はだし、貝の首飾り
-  ソヨ:{tailAt:[0,.14,-.2],sleeveAt:[0,-.2,-.03],footS:1.2,hairLAt:[.125,.235,-.03],hairRAt:[-.135,.175,-.03],idle:'proud',id:'soyo',age:'child',female:true,scale:0.75,leg:0.7,wide:.8,sh:.88,headS:1.8,neck:0.5,arm:.92,skin:0xd99a6c,hair:0x5a3226,hairStyle:'child',band2:0xe8b33c,eye:'#8a4a1e',freckle:true,
-    top:0xd9774a,inner:PAL.shio,trim:0x7a3a2a,hem:0x7a3a2a,sash:PAL.aiLight,coat:.27,flare:1.5,sleeves:'short',sleeveW:1.05,legs:'bare',feet:'bare',beads:true,face:{jaw:.14,w:1.03},nose:.75},
+  ソヨ:{nose:.3,tailAt:[0,.14,-.2],sleeveAt:[0,-.2,-.03],footS:1.2,hairLAt:[.125,.235,-.03],hairRAt:[-.135,.175,-.03],idle:'proud',id:'soyo',age:'child',female:true,scale:0.75,leg:0.7,wide:.8,sh:.88,headS:1.8,neck:0.5,arm:.92,skin:0xd99a6c,hair:0x5a3226,hairStyle:'child',band2:0xe8b33c,eye:'#8a4a1e',freckle:true,
+    top:0xd9774a,inner:PAL.shio,trim:0x7a3a2a,hem:0x7a3a2a,sash:PAL.aiLight,coat:.27,flare:1.5,sleeves:'short',sleeveW:1.05,legs:'bare',feet:'bare',beads:true,face:{jaw:.14,w:1.03},},
   // 鞴踏み。大柄、袖なし、煤けた長い前掛け、頭に手ぬぐい
   クガ:{capeAt:[0,.1,-.12],hairAt:[-.13,.03,.06],hairSeg:.17,id:'kuga',prop:'hammer',female:true,scale:1.1,wide:1.24,sh:1.16,arm:1.36,leg:1.08,headS:1.04,handS:1.18,footS:1.05,neck:0.8,bust:1.1,skin:0xc07f58,hair:0x4a2a26,hairStyle:'braid',tie:PAL.sabi,hat:'wrap',hatColor:0xb5532f,eye:'#7a3d1c',brow:1.35,eyeH:35,
     top:0x4a3a3c,inner:0x4a3a3c,trim:0x2e2428,hem:0x2e2428,bottom:0x6a5a50,gaiter:0x2e2428,sash:0x2e2428,obi:true,coat:.12,sleeves:'none',cuff:0x5a412d,apron:{color:0xa8794c,soot:.75,bib:true,len:.46,w:1.15},soot:true,earring:PAL.wara,face:{jaw:.16,w:1.05},idle:'hammer'},

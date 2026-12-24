@@ -104,6 +104,7 @@ export class Player{
   pose(dt,want){const st=this.state,o=this.obj;o.position.copy(this.pos);o.rotation.set(0,this.ry,0);let s=st==='move'?(this.grounded?null:'jump'):st;if(st==='roll'){o.rotation.x=this.k*Math.PI*2;const c=.38,q=this.k*Math.PI*2;o.position.y+=c*(1-Math.cos(q))-.18*Math.max(0,-Math.sin(q));this.dir(this.ry);o.position.addScaledVector(v,-c*Math.sin(q));}if(this.anim)s=this.anim;else if(s===null)s=this.rest(dt,want);else this.restT=0;
     const back=this.focus&&(this.vel.x*Math.sin(this.ry)+this.vel.z*Math.cos(this.ry))<-.5;let look;const f=this.lookAt||this.focus;if(f){const q=f.pos||f;look=wrap(Math.atan2(q.x-this.pos.x,q.z-this.pos.z)-this.ry);}
     this.fig.update(dt,{speed:st==='boat'?this.speed:this.grounded?this.speed:0,state:s,k:this.k,vy:this.vel.y,pitch:this.pitch,back,look});
+    const fm=this.G.cutscene?null:st==='flute'?'blow':this.focus?'glare':null;if(fm!==this.fm){if(fm)this.fig.express(fm);else if(this.fig.mood===this.fm)this.fig.express('calm');this.fm=fm;}
     holdPole(this.fig,this.pole,dt,st==='guard'||st==='parry'?[0,0,Math.PI/2]:ATK[st]||st==='charge'?[Math.PI*.97,0,0]:undefined);
     o.visible=!(this.inv>0&&st!=='roll'&&st!=='parry'&&this.hp>0&&Math.sin(this.inv*45)>.4&&!this.busy);this.updTrail(!!ATK[st]&&st!=='hook'&&this.t>ATK[st].from-.04&&this.t<ATK[st].to+.05);}
   /** 立ち止まったときの構え。担ぐ→12秒で崩れる(顎を乗せる/鉢巻きを払う)。動けばすぐ基本に戻る */

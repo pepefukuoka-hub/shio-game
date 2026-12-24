@@ -23,18 +23,18 @@ export const TALK={
     return S.say('ハマネ',['きのう、低い島へ行ってきたよ。','茶を出された。……出されちまったよ。'],'smile');
   },
   async ソヨ(S,G,F){
-    if(F.ch<=2)return G.tide.east>1.4?S.say('ソヨ',['ねえ、今、東はどうなってるの。','……ううん。なんでもない。'],'sad'):S.say('ソヨ',['おなか、すいてないよ。すいてないってば。','……ひとつなら、もらう。'],'smile');
-    if(F.ch===3)return S.say('ソヨ',['舟の上ではね、こぐ人がいちばんえらいの。','だから今は、トセがえらい。今だけね。'],'smile');
+    if(F.ch<=2)return G.tide.east>1.4?S.say('ソヨ',['ねえ、今、東はどうなってるの。','……ううん。なんでもない。'],'sad'):S.say('ソヨ',['おなか、すいてないよ。すいてないってば。','……ひとつなら、もらう。'],'pout');
+    if(F.ch===3)return S.say('ソヨ',['舟の上ではね、こぐ人がいちばんえらいの。','だから今は、トセがえらい。今だけね。'],'smug');
     if(F.ch<7)return S.say('ソヨ',['まだ怒ってる。','でも、待ってる。両方なの。'],'sad');
-    return S.say('ソヨ',['笛、貸して。順番でしょ。'],'smile');
+    return S.say('ソヨ',['笛、貸して。順番でしょ。'],'laugh');
   },
   async クガ(S,G,F){
     if(F.ch<2)return S.say('クガ',['炉は止めてる。帰んな。']);
     if(!F.metKuga)return EVENTS.kuga(S,G,F);
     if(!F.ro_open)return S.say('クガ',['そこの石だ。笛を近づけて、うなりを聞け。','うなりが遅くなったら、近い。止まったら、合ってる。']);
     if(!F.ro_clear)return S.say('クガ',['ケラは殻が硬い。まず鉤で剥げ。','無理なら戻れ。鉄は待つ。']);
-    if(F.ch<7)return S.say('クガ',['いい鉤だろ。曲がったら持ってこい。','曲がらんけどな。'],'smile');
-    return S.say('クガ',['次は、沈まない柱を打つ。三千人ぶんだ。','忙しいってのは、悪くない。'],'smile');
+    if(F.ch<7)return S.say('クガ',['いい鉤だろ。曲がったら持ってこい。','曲がらんけどな。'],'laugh');
+    return S.say('クガ',['次は、沈まない柱を打つ。三千人ぶんだ。','忙しいってのは、悪くない。'],'shy');
   },
   async トモリ(S,G,F){
     if(!F.metTomori)return EVENTS.tomori(S,G,F);

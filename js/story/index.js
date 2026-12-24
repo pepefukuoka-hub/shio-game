@@ -19,7 +19,7 @@ export class Story{
   close(n,d=2.1,side=.7,sec=.8,fov=38){
     const G=this.G,a=this.who(n);if(!a)return;const f=new THREE.Vector3(Math.sin(a.ry),0,Math.cos(a.ry)),h=a.fig?a.fig.eyeHeight-.2:(a.height||1.5)*.83;
     const p=a.pos.clone().addScaledVector(f,d).add(new THREE.Vector3(f.z*side,h+.12,-f.x*side)),l=a.pos.clone();l.y+=h-.06;
-    p.lerpVectors(l,p.clone(),Math.max(.5,G.zone.ray(l,p)));G.cam.shot(p,l,sec,fov);
+    p.lerpVectors(l,p.clone(),Math.max(.5,G.zone.ray(l,p)));G.cam.shot(p,l,sec,fov);G.cam.shotData.on=n;
   }
   face(a,b){const A=this.who(a),B=this.who(b);if(A&&B)A.ry=Math.atan2(B.pos.x-A.pos.x,B.pos.z-A.pos.z);}
   /** 人物を置き直す。at が null なら消す */

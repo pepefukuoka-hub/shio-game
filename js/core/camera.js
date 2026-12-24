@@ -27,7 +27,7 @@ export class Cam{
       c.position.copy(this.look).addScaledVector(w.sub(this.look).normalize(),this.cur);
       const wl=G.zone.water(c.position.x,c.position.z);if(c.position.y<wl+.35)c.position.y=wl+.35;
       this.fov+=((fl?60:56)-this.fov)*Math.min(1,dt*4);}
-    P.obj.visible=!!this.shotData||this.cur>.85;   // 近すぎるときは自分を消して前を見せる
+    const q=this.shotData;P.obj.visible=q?!(q.on&&q.on!=='トセ'&&Math.hypot(q.p.x-P.pos.x,q.p.z-P.pos.z)<1.7):this.cur>.85;   // 近すぎるときは自分を消して前を見せる
     if(this.shake>.001){const s=this.shake;c.position.x+=(Math.random()-.5)*s;c.position.y+=(Math.random()-.5)*s;this.shake*=Math.exp(-dt*7);}
     c.lookAt(this.look);const f=portrait?Math.min(78,this.fov*1.22):this.fov;if(Math.abs(c.fov-f)>.01){c.fov=f;c.updateProjectionMatrix();}}
 }

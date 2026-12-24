@@ -1,3 +1,4 @@
+import {spawnHibi} from './actors/hibi.js';
 import * as THREE from 'three';
 import {Input} from './core/input.js';import {Cam} from './core/camera.js';import {FX} from './core/fx.js';import {Env} from './world/env.js';import {Tide} from './world/sea.js';import {Overworld} from './world/overworld.js';import {Player} from './actors/player.js';import {Audio} from './audio/audio.js';import {UI} from './ui/ui.js';import {toonMat,outlineMat} from './core/toon.js';import {ZONES} from './dungeons/index.js';import {startStory} from './story/index.js';
 const Q=new URLSearchParams(location.search),cv=document.getElementById('c');
@@ -23,7 +24,7 @@ G.go=async(name,at)=>{await G.fade(.45,async()=>{const old=G.zone;if(old){old.ex
 G.over=false;G.gameOver=async()=>{if(G.over)return;G.over=true;G.audio.sfx('die');await G.wait(1.4);if(G.onGameOver)await G.onGameOver();else await G.fade(.6,()=>{const s=G.checkpoint||G.zone.spawn;G.player.hp=G.player.maxHp;G.ui.hp();G.player.inv=1.5;G.player.set('move');G.player.place(s.x,s.y??G.zone.floor(s.x,s.z,999).y,s.z,s.ry||0);G.zone.onRetry?.();});G.over=false;};
 // ---- 組み立て
 G.player=new Player(G);G.env=new Env(G);G.fx=new FX(G);G.ui.hp();
-G.zones.umi=new Overworld(G);ZONES.umi=Overworld;
+G.zones.umi=new Overworld(G);spawnHibi(G.zones.umi);ZONES.umi=Overworld;
 const step=1/60;let acc=0,last=performance.now(),slow=0,fast=0;
 G.tick=dt=>{G.input.poll();G.time+=dt;if(G.input.hit('pause')&&G.onPause)G.onPause();
   for(const w of[...G.waits])if(!G.paused||w.ui){if(w.f(dt)){G.waits.splice(G.waits.indexOf(w),1);w.r();}}
