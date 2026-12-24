@@ -78,7 +78,7 @@ export class Seki extends Zone{
 /** ガンジ。大きな杭打ちの槌を使う */
 class Ganji{
   constructor(z){
-    this.z=z;this.G=z.G;this.fig=new Figure(z.G.story?.CAST?.['ガンジ']||{scale:1.14,wide:1.2,top:PAL.sumi,hairStyle:'topknot',beard:true});this.obj=this.fig.group;this.pos=new THREE.Vector3(0,0,-3);this.ry=0;this.radius=.5;this.height=1.8;this.lockable=true;this.solid=true;this.dead=false;this.hp=this.max=16;this.t=0;this.st='idle';this.cd=1.6;this.side=1;this.vel=new THREE.Vector3();
+    this.z=z;this.G=z.G;this.fig=new Figure(z.G.story?.CAST?.['ガンジ']?{...z.G.story.CAST['ガンジ'],mantle:null}:{scale:1.14,wide:1.2,top:PAL.sumi,hairStyle:'topknot',beard:true});this.obj=this.fig.group;this.pos=new THREE.Vector3(0,0,-3);this.ry=0;this.radius=.5;this.height=1.8;this.lockable=true;this.solid=true;this.dead=false;this.hp=this.max=16;this.t=0;this.st='idle';this.cd=1.6;this.side=1;this.vel=new THREE.Vector3();
     const m=new Batch().cyl(.032,.036,1.7,PAL.ki,{y:.35}).cyl(.21,.21,.62,PAL.kiDark,{y:1.15,rz:Math.PI/2,seg:12}).cyl(.225,.225,.07,PAL.sumi,{x:.24,y:1.15,rz:Math.PI/2,seg:12}).cyl(.225,.225,.07,PAL.sumi,{x:-.24,y:1.15,rz:Math.PI/2,seg:12}).mesh();m.rotation.x=Math.PI/2;this.fig.b.handR.add(m);this.mallet=m;this.fig.express('angry');G_actor(z.G,this);
   }
   go(s){this.st=s;this.t=0;this.did=false;this.mallet.visible=s!=='hold';if(s==='kneel'||s==='hold')this.fig.express('pain');else if(s==='stun')this.fig.express('shock');else this.fig.express('angry');}

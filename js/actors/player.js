@@ -1,20 +1,24 @@
 // トセ。操作・鉤棒・見すえ・笛・泳ぎ・舟
 import * as THREE from 'three';
-import {Figure} from './figure.js';import {Batch,PAL,OUT,MAT} from '../core/toon.js';
+import {Figure} from './figure.js';import {Batch,PAL,outlineMat} from '../core/toon.js';
+const OLP=outlineMat(.0085);
+/** トセの見た目 */
+export const TOSE={hairStyle:'bob',hair:0x2b3150,band:PAL.shio,cheek:true,female:true,eye:'#2f5fa0',mark:PAL.shio,cuff:PAL.kinari,trim:PAL.aiDark,inner:PAL.kinari,hem:PAL.kinari,coat:.17,face:{jaw:.3}};
 const v=new THREE.Vector3(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const ATK={attack1:{len:.34,from:.07,to:.2,dmg:1,arc:1.35,reach:2.1,step:3.2},attack2:{len:.34,from:.07,to:.2,dmg:1,arc:1.35,reach:2.1,step:3.2},attack3:{len:.52,from:.18,to:.32,dmg:2,arc:.8,reach:2.4,step:4.4,kind:'heavy'},sweep:{len:.55,from:.08,to:.34,dmg:3,arc:3.2,reach:2.6,step:1.5,kind:'heavy'},hook:{len:.5,from:.12,to:.26,dmg:0,arc:.5,reach:4.2,step:0,kind:'hook'}};
 export class Player{
-  constructor(G){this.G=G;this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.ry=0;this.r=.3;this.height=1.5;this.maxHp=4;this.hp=4;this.fig=new Figure({band:PAL.shio,cheek:true,female:true,eye:'#2b3f66'});this.obj=this.fig.group;
+  constructor(G){this.G=G;this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.ry=0;this.r=.3;this.height=1.5;this.maxHp=4;this.hp=4;this.fig=new Figure(TOSE);this.obj=this.fig.group;
     this.state='move';this.t=0;this.k=0;this.speed=0;this.grounded=true;this.inv=0;this.focus=null;this.pitch=.5;this.breath=1;this.buffer=null;this.bufT=0;this.combo=0;this.chargeT=0;this.guardT=9;this.freeze=0;this.lastSafe=new THREE.Vector3();this.lock=false;this.hasFlute=true;this.hasBoat=false;this.tools=[];this.tool=null;this.hitSet=new Set();this.anim=null;
     // 鉤棒: 手に持つ
     const p=new Batch().cyl(.019,.022,1.6,PAL.ki,{seg:8}).cyl(.027,.027,.1,PAL.sumi,{y:.74}).cyl(.026,.026,.12,PAL.sabi,{y:-.1});const hook=new THREE.TorusGeometry(.105,.02,6,12,Math.PI*1.25);p.geo(hook,0x59616b,{y:.8,x:.1,rz:-.6}).cone(.03,.16,0x59616b,{y:.87});
-    this.pole=p.mesh();this.pole.position.set(0,-.05,.02);this.pole.rotation.set(Math.PI/2,0,0);this.fig.b.handR.add(this.pole);
-    const f=new Batch().sph(.075,0xa8583a,{sx:1.25,sy:.95,seg:12}).cyl(.02,.026,.06,0x8a4630,{y:.075,rx:.3});for(let i=0;i<4;i++)f.sph(.012,PAL.sumi,{x:-.05+i*.033,y:.02,z:.068});this.flute=f.mesh();this.flute.visible=false;this.flute.position.set(0,.05,.24);this.fig.b.head.add(this.flute);
+    this.pole=p.mesh();this.pole.children[1].material=OLP;this.pole.position.set(0,-.05,.02);this.pole.rotation.set(Math.PI/2,0,0);this.fig.b.handR.add(this.pole);
+    // 土笛:素焼きの二つこぶ。口は左、紐つき
+    const f=new Batch().sph(.043,0xb0603e,{x:-.02,sx:1.2,sy:.92,sz:.86,seg:12}).sph(.032,0xa3553a,{x:.042,y:.004,sx:1.15,sy:.92,sz:.9,seg:10}).cyl(.013,.018,.034,0x8a4630,{x:-.012,y:.022,z:-.034,rx:-1.0,seg:8}).cyl(.0395,.0395,.007,PAL.kinari,{x:.018,rz:Math.PI/2,sx:.8,sz:.78,seg:12}).capsule(.004,.07,PAL.sabi,{x:.075,y:-.04,rz:.15,seg:5});for(let i=0;i<3;i++)f.sph(.0068,PAL.sumi,{x:-.045+i*.026,y:.012+(i%2)*.008,z:.036,seg:6,hs:4});this.flute=f.mesh({outline:false});this.flute.visible=false;this.flute.position.set(0,.03,.185);this.fig.b.head.add(this.flute);
     this.boat=buildBoat();this.boat.visible=false;
     // 振りの軌跡
     const N=this.TN=14;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*8),4));const ix=[];for(let i=0;i<N-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+2,a+1,a+3);}g.setIndex(ix);this.trail=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide,depthWrite:false}));this.trail.frustumCulled=false;this.tp=[];}
   place(x,y,z,ry=0){this.pos.set(x,y,z);this.vel.set(0,0,0);this.ry=ry;this.G.cam.yaw=ry;this.G.cam.look.set(x,y+1.4,z);this.G.cam.snapT=1;this.lastSafe.copy(this.pos);this.focus=null;this.tp.length=0;if(this.state!=='boat')this.set('move');}
-  set(s){if(this.state===s)return;this.state=s;this.t=0;this.k=0;this.flute.visible=s==='flute';if(s!=='flute')this.G.audio.fluteOff();this.pole.visible=!['flute','swim','boat','lift','down'].includes(s);this.boat.visible=s==='boat';}
+  set(s){if(this.state===s)return;this.state=s;this.t=0;this.k=0;this.flute.visible=s==='flute';if(s!=='flute'){this.G.audio.fluteOff();this.G.ui.flute(null);}this.pole.visible=!['flute','swim','boat','lift','down'].includes(s);this.boat.visible=s==='boat';}
   get busy(){return this.lock||this.G.cutscene;}
   dir(ang){return v.set(Math.sin(ang),0,Math.cos(ang));}
   /** 敵からの攻撃。'dodged' 'parry' 'block' 'hit' を返す。o:{heavy,noParry} */
@@ -48,7 +52,7 @@ export class Player{
       if(this.grounded){
         if(take('roll')){this.set('roll');this.rollA=want?ang:this.focus?this.ry+Math.PI:this.ry;G.audio.sfx('roll');}
         else if(take('jump')){this.vel.y=6.6;this.grounded=false;G.audio.sfx('jump');}
-        else if(take('attack')){const near=!this.focus&&this.autoAim();if(near)this.ry=near;this.startAtk('attack1');}
+        else if(take('attack')){const near=this.focus?null:this.autoAim();if(near!==null)this.ry=near;this.startAtk('attack1');}
         else if(hit('tool'))this.useTool();
         else if(hit('act'))G.interact();
         else if(hit('flute')&&this.hasFlute){this.set('flute');this.pitch=.5;this.toneHold=0;G.audio.fluteOn();}
@@ -90,7 +94,7 @@ export class Player{
       if(this.pos.y<Z.floorY)this.returnSafe(1);}
     this.speed=Math.hypot(this.pos.x-px,this.pos.z-pz)/dt;if(want&&this.grounded&&this.state==='move'){this.stepT=(this.stepT||0)+dt*this.speed;if(this.stepT>1.75){this.stepT=0;const inW=wl>this.pos.y+.06;G.audio.sfx(inW?'stepWater':'step');if(inW)G.fx.splash(this.pos.x,wl,this.pos.z,3);else if(this.speed>4)G.fx.dust(this.pos.x,this.pos.y,this.pos.z,1);}}
     this.pose(dt,want);}
-  pose(dt,want){const st=this.state,o=this.obj;o.position.copy(this.pos);o.rotation.set(0,this.ry,0);let s=st==='move'?(this.grounded?null:'jump'):st;if(st==='roll'){o.rotation.x=this.k*Math.PI*2;o.position.y+=.45*(1-Math.cos(this.k*Math.PI*2))*.5;}if(this.anim)s=this.anim;
+  pose(dt,want){const st=this.state,o=this.obj;o.position.copy(this.pos);o.rotation.set(0,this.ry,0);let s=st==='move'?(this.grounded?null:'jump'):st;if(st==='roll'){o.rotation.x=this.k*Math.PI*2;const c=.38,q=this.k*Math.PI*2;o.position.y+=c*(1-Math.cos(q))-.18*Math.max(0,-Math.sin(q));this.dir(this.ry);o.position.addScaledVector(v,-c*Math.sin(q));}if(this.anim)s=this.anim;
     const back=this.focus&&(this.vel.x*Math.sin(this.ry)+this.vel.z*Math.cos(this.ry))<-.5;let look;const f=this.lookAt||this.focus;if(f){const q=f.pos||f;look=wrap(Math.atan2(q.x-this.pos.x,q.z-this.pos.z)-this.ry);}
     this.fig.update(dt,{speed:st==='boat'?this.speed:this.grounded?this.speed:0,state:s,k:this.k,vy:this.vel.y,pitch:this.pitch,back,look});
     // 鉤棒の向き
@@ -121,11 +125,24 @@ export class Player{
   updateBoat(dt,mv,hit,down){const G=this.G,Z=G.zone,p=this.pos;const ang=Math.atan2(-mv.x,-mv.y)+G.cam.yaw;let tv=0;if(mv.len>.12){const d=wrap(ang-this.ry);this.ry+=d*(1-Math.exp(-dt*2.1));tv=mv.len*(down('roll')?13:10)*Math.max(.15,Math.cos(d));}
     this.bv+=(tv-this.bv)*(1-Math.exp(-dt*1.3));this.dir(this.ry);const ox=p.x,oz=p.z;p.x+=v.x*this.bv*dt;p.z+=v.z*this.bv*dt;const hitb=Z.push(p,1.1,1.5,0);const wl=Z.water(p.x,p.z);const n=this.dir(this.ry);
     const dep=wl-Math.max(Z.terrain(p.x,p.z),Z.terrain(p.x+n.x*1.7,p.z+n.z*1.7));if(dep<.45){const back=wl-Z.terrain(ox,oz);if(back>=dep){p.x=ox;p.z=oz;if(Math.abs(this.bv)>4){G.audio.sfx('thud');G.cam.kick(.12);}this.bv*=-.2;}}if(hitb&&this.bv>5){this.bv*=.3;G.audio.sfx('thud');G.cam.kick(.15);}
-    const wt=Z.water(p.x,p.z);p.y+=(wt-p.y)*Math.min(1,dt*6);this.speed=Math.hypot(p.x-ox,p.z-oz)/dt;const b=this.boat,t=G.time;b.position.set(p.x,p.y+Math.sin(t*1.5)*.05,p.z);b.rotation.set(Math.sin(t*1.2)*.025-this.speed*.004,this.ry,Math.sin(t*1.7)*.035,'YXZ');
+    const wt=Z.water(p.x,p.z);p.y+=(wt-p.y)*Math.min(1,dt*6);this.speed=Math.hypot(p.x-ox,p.z-oz)/dt;const b=this.boat,t=G.time;b.position.set(p.x,p.y+Math.sin(t*1.5)*.05,p.z);b.oar?.rotation.set(0,Math.sin(this.fig.t*4.2)*.16*Math.min(1,this.speed/4),0);b.rotation.set(Math.sin(t*1.2)*.025-this.speed*.004,this.ry,Math.sin(t*1.7)*.035,'YXZ');
     if(this.speed>2&&Math.random()<dt*14)G.fx.splash(p.x-v.x*2,wt,p.z-v.z*2,2);
     if(hit('act')){let q=null;for(const r of[2.2,3,3.8]){for(let i=0;i<16&&!q;i++){const a=this.ry+i*Math.PI/8,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r,f=Z.floor(x,z,p.y+2.2,0);if(f.y>wt-.5&&f.y<wt+2.3)q=[x,f.y,z];}if(q)break;}if(q)return this.leave(...q);G.ui.toast('ここでは降りられない');}
     if(hit('flute')&&this.hasFlute)G.ui.toast('舟をおりてから吹こう');
     this.pose(dt);this.obj.position.set(p.x-v.x*.0,p.y+.22,p.z);this.dir(this.ry);this.obj.position.addScaledVector(v,-.9);}
 }
-export function buildBoat(){const b=new Batch(),s=new THREE.BufferGeometry();const sec=[[-2.1,.42,.55],[-1.2,.66,.42],[0,.74,.38],[1.1,.6,.46],[2.0,.26,.72],[2.5,.03,.95]],P=[],I=[];for(const[z,w,h]of sec)P.push(-w,h,z,-w*.62,0,z*.94,w*.62,0,z*.94,w,h,z);for(let i=0;i<sec.length-1;i++)for(let j=0;j<3;j++){const a=i*4+j,c=a+4;I.push(a,a+1,c,c,a+1,c+1,a,c,a+1,c,c+1,a+1);}I.push(0,3,1,1,3,2,0,1,3,1,2,3);s.setAttribute('position',new THREE.Float32BufferAttribute(P,3));s.setIndex(I);const f=s.toNonIndexed();f.computeVertexNormals();b.geo(f,PAL.ki,{shade:.35});
-  b.box(1.3,.05,.3,PAL.wara,{y:.34,z:.55}).box(1.2,.05,.3,PAL.wara,{y:.34,z:-.8}).box(.95,.04,2.9,PAL.kiDark,{y:.1,z:-.1}).cyl(.03,.03,2.7,PAL.wara,{x:.25,y:.75,z:-2.1,rx:1.05}).box(.16,.03,.9,PAL.ki,{x:.25,y:.12,z:-3.2,rx:-.52}).box(1.35,.08,.08,PAL.ai,{y:.5,z:1.4});return b.mesh({outline:true});}
+/** 舟。櫓は .oar(艫の支点で動く) */
+export function buildBoat(){const b=new Batch(),s=new THREE.BufferGeometry(),sec=[[-2.15,.44,.6],[-1.5,.62,.47],[-.7,.72,.4],[.2,.73,.39],[1.1,.6,.46],[1.8,.36,.62],[2.3,.14,.82],[2.6,.025,1.0]],P=[],I=[],N=sec.length;
+  for(const[z,w,h]of sec)P.push(-w,h,z,-w*.82,h*.42,z*.975,-w*.55,0,z*.94,w*.55,0,z*.94,w*.82,h*.42,z*.975,w,h,z);
+  for(let i=0;i<N-1;i++)for(let j=0;j<5;j++){const a=i*6+j,c=a+6;I.push(a,a+1,c,c,a+1,c+1);}I.push(0,5,1,1,5,4,1,4,2,2,4,3);s.setAttribute('position',new THREE.Float32BufferAttribute(P,3));s.setIndex(I);
+  const f=s.toNonIndexed();f.computeVertexNormals();b.geo(f,PAL.ki,{shade:.4});
+  // 内側(ひとまわり小さく、裏返し)
+  const Q=P.map((x,i)=>i%3===0?x*.93:i%3===1?x+.035:x*.985),J=[];for(let i=0;i<I.length;i+=3)J.push(I[i],I[i+2],I[i+1]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(Q,3));g.setIndex(J);const h=g.toNonIndexed();h.computeVertexNormals();b.geo(h,0xa07c52,{shade:.45});
+  // 舷(ふち)と釘隠し
+  for(const q of[-1,1])for(let i=0;i<N-1;i++){const[z0,w0,h0]=sec[i],[z1,w1,h1]=sec[i+1],A=new THREE.Vector3(q*w0*.97,h0,z0),B=new THREE.Vector3(q*w1*.97,h1,z1),d=B.clone().sub(A),l=d.length();b.box(.07,.05,l+.03,PAL.kiDark,{x:(A.x+B.x)/2,y:(A.y+B.y)/2+.01,z:(A.z+B.z)/2,ry:Math.atan2(d.x,d.z),rx:-Math.asin(d.y/l),shade:.1});if(i<5)b.box(.025,.05,.05,PAL.sumi,{x:q*(w0*.93+.03),y:h0*.7,z:z0+.25});}
+  b.box(.9,.06,.09,PAL.kiDark,{y:.6,z:-2.13}).box(1.0,.045,.26,PAL.wara,{y:.3,z:.75}).box(.94,.045,.22,PAL.wara,{y:.3,z:-1.5}).box(.9,.035,2.6,0x7a5a3a,{y:.085,z:-.25}).box(.96,.07,.09,PAL.ai,{y:.6,z:1.62});
+  for(let i=0;i<4;i++)b.box(.9,.012,.02,PAL.kiDark,{y:.108,z:-1.2+i*.62});
+  b.cyl(.13,.14,.07,PAL.wara,{x:-.2,y:.14,z:.25,seg:12}).cyl(.075,.085,.1,PAL.wara,{x:-.2,y:.17,z:.25,seg:10}).cyl(.022,.03,.12,PAL.sumi,{x:.3,y:.66,z:-2.13});
+  const m=b.mesh({outline:true}),L=1.72,o=new Batch().cyl(.028,.033,L,PAL.wara,{y:.0,z:0}).cyl(.02,.02,.2,PAL.kiDark,{y:L/2+.0,rz:Math.PI/2}).box(.17,.95,.03,PAL.ki,{y:-L/2-.42}).cyl(.04,.04,.07,PAL.sabi,{y:-.5}),w=new THREE.Group(),r=o.mesh({outline:true});
+  // 支点(.3,.72,-2.13) から手元(.3,1.14,-.72) へ
+  r.rotation.x=Math.PI/2-.30;r.position.set(.0,.28,.92);r.position.set(0,Math.sin(.30)*.5,Math.cos(.30)*.5);w.add(r);w.position.set(.3,.72,-2.13);m.add(w);m.oar=w;return m;}
