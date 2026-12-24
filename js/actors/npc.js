@@ -33,11 +33,13 @@ export function spawnNpc(zone,name,x,y,z,ry=0,o={}){const G=zone.G,fo=o.fig||{},
       else if(!n.go){const k=G.time*.23+seed,s=Math.sin(k*2.1)+Math.sin(k*.83+2);look=Math.abs(s)>1.05?Math.sign(s)*.55:0;}
       const e=Math.min(1,dt*5);n._l=(n._l||0)+(look-(n._l||0))*e;n._ly=(n._ly||0)+(lookY-(n._ly||0))*e;
       // 姿勢:指定 > 歩き > 話 > 立ち寄り先 > 作業 > 待機のしぐさ
-      let st=n.pose;const mv=n.speed>.12;if(!st){if(mv)st=o.walkPose||null;else if(n.talking||c)st=n.idle||null;else st=n.spot||n.work||gesture(n,G.time+seed*9);}
+      let st=n.pose;const mv=n.speed>.12;if(!st){if(mv)st=o.walkPose||null;else if(n.talking||c)st=n.talkPose||n.idle||null;else st=n.spot||n.work||gesture(n,G.time+seed*9);}
       fig.group.position.copy(n.pos);fig.group.rotation.y=n.ry;fig.update(dt,{speed:mv?n.speed:0,state:st,k:1,look:n._l,lookY:n._ly});}};
-  n.idle=o.idle!==undefined?o.idle:fo.idle||null;if(o.mood)fig.express(o.mood);
+  n.idle=o.idle!==undefined?o.idle:fo.idle||null;n.talkPose=fo.talkPose||null;if(o.mood)fig.express(o.mood);
   // 話す:向き直り、終われば元へ
   const act=async()=>{if(n.talking)return;n.talking=true;const back=n.ry,wasGo=n.go;n.stop();if(o.turn!==false&&!['sit','squat','down'].includes(n.pose||n.work))n.face(G.player);G.player.lookAt=n;try{await n.talk?.();}finally{n.talking=false;if(G.player.lookAt===n)G.player.lookAt=null;if(!n.go&&!n.moved&&!o.patrol&&D(n.pos,n.home)<.3)n.face(back);if(o.patrol&&wasGo)n.restT=.5;}};
   if(o.talk)zone.interact.push(n.int={pos:n.pos,r:2.1,label:o.label||'話す',enabled:()=>!n.dead&&!o.mute,act});n.talk=o.talk;G.actors[name]=n;return zone.spawnEntity(n);}
+/** 固有の構えを崩さない人たち */
+const MAIN=new Set(['tose','soyo','kuga','tomori','ganji']);
 /** 待機のしぐさ:ふだんの姿勢の合間に、ときどき別の姿勢をはさむ */
-function gesture(n,t){const u=(t/7.5),i=Math.floor(u),f=u-i;if(f>.3)return n.idle;const h=Math.abs(Math.sin(i*12.9898+n.home.x)*43758.5)%1,A=n.fig.o.age;return h<.45?n.idle:h<.62?(A==='old'?'behind':'hipHands'):h<.78?'think':h<.9?'fold':n.idle;}
+function gesture(n,t){const u=(t/7.5),i=Math.floor(u),f=u-i;if(f>.3)return n.idle;const id=n.fig.o.id;if(id==='hamane')return Math.abs(Math.sin(i*7.7)*999)%1<.35?'imo':n.idle;if(MAIN.has(id))return n.idle;const h=Math.abs(Math.sin(i*12.9898+n.home.x)*43758.5)%1,A=n.fig.o.age;return h<.45?n.idle:h<.62?(A==='old'?'behind':'hipHands'):h<.78?'think':h<.9?'fold':n.idle;}

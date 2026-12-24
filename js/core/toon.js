@@ -5,6 +5,8 @@ export const PAL={ai:0x27406b,aiDark:0x16253f,aiLight:0x6f93b8,kinari:0xefe4cb,s
 const ramp=new THREE.DataTexture(new Uint8Array([112,112,112,255,186,186,186,255,255,255,255,255]),3,1,THREE.RGBAFormat);
 ramp.minFilter=ramp.magFilter=THREE.NearestFilter;ramp.needsUpdate=true;
 export const gradientMap=ramp;
+/** 人物用。景色より影を明るくして、色が沈まないようにする */
+export const figRamp=new THREE.DataTexture(new Uint8Array([150,150,158,255,212,212,216,255,255,255,255,255]),3,1,THREE.RGBAFormat);figRamp.minFilter=figRamp.magFilter=THREE.NearestFilter;figRamp.needsUpdate=true;
 export function toonMat(o={}){return new THREE.MeshToonMaterial({gradientMap:ramp,vertexColors:true,...o});}
 export const MAT=toonMat();                       // 置物・人物の共用
 export const MAT2=toonMat({side:THREE.DoubleSide}); // 布・葉
