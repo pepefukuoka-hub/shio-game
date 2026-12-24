@@ -44,7 +44,7 @@ export class Story{
   /** 章と印から、人と空を組み直す */
   stage(){
     const G=this.G,F=G.flags,c=F.ch;this.clear();
-    this.put('ハマネ',c===1?'樋門':'ハマネの家',{dx:c===1?1.6:0});
+    this.put('ハマネ',c===1?'樋門':'ハマネの家',c===1?{dx:-6,dz:-3.2}:{});
     if(F.soyo)this.put('ソヨ',c<=2?'村の広場':c===3?(F.seki_open?'灯明の船着き':'鉄穴の船着き'):'沈め島の村',{dx:1.6,dz:.6});
     this.put('クガ','クガの鍛冶場');this.put('トモリ',F.tou_clear?'塔の口':'トモリの小屋',{dx:F.tou_clear?2.5:0});
     if(c===3||c===5)this.put('ガンジ','堰の上');if(c>=7)this.put('ガンジ','沈め島の村',{dx:-3,pose:'work'});
