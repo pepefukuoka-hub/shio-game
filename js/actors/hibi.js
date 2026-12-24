@@ -60,7 +60,7 @@ export function spawnHibi(zone){
     const mv=last.distanceTo(pp);if(mv>4){crumbs=[];last.copy(pp);}else if(mv>.35&&(pl.grounded||pl.state==='swim')){crumbs.push(pp.clone());last.copy(pp);if(crumbs.length>60)crumbs.shift();}
     const far=p.distanceTo(pp);if(!cut&&(far>24||far>12&&!seen())||cut&&far>12&&!(soyo&&D(soyo.pos,p)<12)&&!seen())relocate(false);
     // こわいもの: 近くで敵が動いているか、トセが痛い目にあった
-    if((h.ck=(h.ck||0)-dt)<0){h.ck=.25;if(!cut&&(pl.state==='hurt'||zone.entities.some(e=>e.isFoe&&!e.dead&&['chase','circle','attack','windup'].includes(e.state)&&D(e.pos,p)<5&&Math.abs(e.pos.y-p.y)<3)))h.scare(1.4);}
+    if((h.ck=(h.ck||0)-dt)<0){h.ck=.25;if(!cut&&(pl.state==='hurt'||zone.entities.some(e=>e.isFoe&&!e.dead&&['notice','chase','circle','approach','wind','act'].includes(e.state)&&D(e.pos,p)<5&&Math.abs(e.pos.y-p.y)<3)))h.scare(1.4);}
     let v=0,tx,tz,ref;
     if(h.state==='hide'){hideT-=dt;if(hideT<=0||far>6){h.state='go';h.st=0;hideT=0;jump(p.y,.12);}}
     else if(h.state==='fall'){if(h.st>1.75){h.state='go';h.st=0;jump(p.y,.16);}else if(far>7){h.state='go';h.st=0;}}
