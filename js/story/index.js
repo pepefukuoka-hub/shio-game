@@ -53,9 +53,23 @@ export class Story{
   crowd(){
     const z=this.G.zones.umi,V=this.VILL;if(this.crowded||!V.length)return;this.crowded=true;
     const A=this.at('村の広場'),B=this.at('沈め島の村'),W=this.at('塩田');
+    [[A,1.5,-6.5,0],[B,6,-3,1]].forEach(([a,dx,dz,k])=>{const x=a.x+dx,zz=a.z+dz,name='行商'+k;spawnNpc(z,name,x,z.floor(x,zz,a.y+2).y,zz,Math.atan2(-dx,-dz),{fig:V[(6+k)%V.length],label:'品を見る',talk:()=>this.shop(name)});});
     [[A,4,2],[A,-5,3],[A,-3,-5],[W,3,-3,'work'],[W,-5,2,'work'],[B,4,3],[B,-5,-2],[B,2,-6]].forEach(([a,dx,dz,pose],k)=>{
       const x=a.x+dx,zz=a.z+dz,east=k>=5,name='村人'+k;spawnNpc(z,name,x,z.floor(x,zz,a.y+2).y,zz,Math.atan2(-dx,-dz),{fig:V[k%V.length],pose,talk:()=>this.villager(name,east,k)});
     });
+  }
+  /** 貝銭の使い道。体力の回復と、二つまでの守り塩 */
+  async shop(name){
+    const G=this.G,F=G.flags,P=G.player;
+    await this.scene(async()=>{
+      this.face('トセ',name);this.face(name,'トセ');this.close(name);const L='行商';G.actors[L]=G.actors[name];
+      const n=F.mamori||0,cost=[30,60][n],pay=c=>{if((F.zeni||0)<c)return false;F.zeni-=c;G.audio.sfx('coin');return true;};
+      const poor=()=>this.say(L,['おや、足りないね。貝銭は、海のものが落としていくよ。']);
+      await this.say(L,[F.shopMet?'いらっしゃい。貝銭、鳴ってるね。':'塩むすびに、守り塩。浜を渡る人のための荷だよ。']);F.shopMet=true;
+      const ops=[['塩むすび（貝銭5）',async()=>{if(P.hp>=P.maxHp)return this.say(L,['腹は減ってない顔だ。また今度にしな。']);if(!pay(5))return poor();P.heal(P.maxHp);await this.say(L,['よく噛むんだよ。……ほら、顔色が戻った。']);}]];
+      if(cost)ops.push([`守り塩（貝銭${cost}）`,async()=>{if(!pay(cost))return poor();F.mamori=n+1;P.maxHp++;P.heal(P.maxHp);G.audio.sfx('get');G.ui.toast('塩粒がひとつ増えた',4);await this.say(L,['首から下げておきな。溶けるまでは、守ってくれる。']);}]);
+      ops.push(['やめておく',()=>this.say(L,['はいよ。気をつけてお行き。'])]);
+      const c=await G.ui.choice(`何にする？　いまの貝銭 ${F.zeni||0}`,ops.map(o=>o[0]));await(ops[c]||ops[ops.length-1])[1]();delete G.actors[L];});save(G);
   }
   async villager(name,east,i){
     const G=this.G,L=(east?LOW:HOME)(G,G.flags.ch),label=east?'島の人':'村の人';

@@ -19,11 +19,15 @@ export class Cam{
       const want=(boat?9:fl?8.5:foc?5.6:4.9)*(portrait?1.22:1)*(G.zone.camScale||1);this.dist+=(want-this.dist)*Math.min(1,dt*3);
       v.copy(P.pos);v.y+=boat?1.8:1.45;if(foc){w.copy(foc.pos);w.y+=(foc.height||1)*.5;const d=Math.min(1,3.2/Math.max(1,v.distanceTo(w)));v.lerp(w,.28*d+.08);}
       this.look.lerp(v,1-Math.exp(-dt*(this.snapT?1e4:14)));
-      const cp=Math.cos(this.pitch);w.set(this.look.x-Math.sin(this.yaw)*cp*this.dist,this.look.y+Math.sin(this.pitch)*this.dist,this.look.z-Math.cos(this.yaw)*cp*this.dist);
-      const r=G.zone.ray(this.look,w,.25)*this.dist;this.cur=r<this.cur||this.snapT?Math.max(.9,r):this.cur+(r-this.cur)*(1-Math.exp(-8*dt));this.snapT=0;
+      // 後ろが壁なら、上から見下ろす角度へ逃がす
+      const at=l=>{const q=Math.min(1.3,this.pitch+l),cp=Math.cos(q);return w.set(this.look.x-Math.sin(this.yaw)*cp*this.dist,this.look.y+Math.sin(q)*this.dist,this.look.z-Math.cos(this.yaw)*cp*this.dist);};
+      if((this.probe=(this.probe||0)-dt)<=0){this.probe=.12;let best=0,len=G.zone.ray(this.look,at(0),.25)*this.dist;if(len<2.6)for(const l of[.35,.7,1]){const d=G.zone.ray(this.look,at(l),.25)*this.dist;if(d>len+.5){best=l;len=d;}}this.liftTo=best;}
+      this.lift=(this.lift||0)+((this.liftTo||0)-(this.lift||0))*(1-Math.exp(-dt*4));at(this.lift);
+      const r=G.zone.ray(this.look,w,.25)*this.dist;this.cur=r<this.cur||this.snapT?Math.max(.3,r):this.cur+(r-this.cur)*(1-Math.exp(-8*dt));this.snapT=0;
       c.position.copy(this.look).addScaledVector(w.sub(this.look).normalize(),this.cur);
       const wl=G.zone.water(c.position.x,c.position.z);if(c.position.y<wl+.35)c.position.y=wl+.35;
       this.fov+=((fl?60:56)-this.fov)*Math.min(1,dt*4);}
+    P.obj.visible=!!this.shotData||this.cur>.85;   // 近すぎるときは自分を消して前を見せる
     if(this.shake>.001){const s=this.shake;c.position.x+=(Math.random()-.5)*s;c.position.y+=(Math.random()-.5)*s;this.shake*=Math.exp(-dt*7);}
     c.lookAt(this.look);const f=portrait?Math.min(78,this.fov*1.22):this.fov;if(Math.abs(c.fov-f)>.01){c.fov=f;c.updateProjectionMatrix();}}
 }
