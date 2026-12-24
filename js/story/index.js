@@ -1,1 +1,88 @@
-export async function startStory(G){await G.go('umi');G.ui.show(true);}
+// 物語の進行役。人物の配置・会話のカメラ・目的・保存
+import * as THREE from 'three';
+import {save,load,hasSave,clearSave} from './save.js';
+import {spawnNpc} from '../actors/npc.js';import {spawnEnemy} from '../actors/enemies.js';
+import {TALK,HOME,LOW} from './talk.js';import {EVENTS,lesson,arrive,stone} from './events.js';
+const opt=async p=>{try{return await import(p);}catch(e){console.warn('未完成',p,e.message);return{};}};
+// 地域の担当が anchors を登録するまでの仮の位置
+const FALL={村の広場:[-172,112],ハマネの家:[-180,120],樋門:[-140,136],塩田:[-150,146],流れ着く浜:[-128,158],入浜の舟着き:[-150,100],北の口:[-196,80],鉄穴の船着き:[-172,-92],クガの鍛冶場:[-160,-110],炉の口:[-182,-146],灯明の船着き:[160,-98],トモリの小屋:[178,-118],塔の口:[172,-138],墓場:[150,0],沈め島の村:[178,112],ソヨの家:[186,104],記録の蔵:[196,140],沈め島の丘:[206,152],閘門西:[-14,0],閘門東:[14,0],堰の上:[0,0]};
+const MAIN=['ハマネ','ソヨ','クガ','トモリ','ガンジ'],TALL={ソヨ:1.15,ハマネ:1.4,クガ:1.75,ガンジ:1.75};
+export class Story{
+  constructor(G){this.G=G;G.story=this;this.busy=false;this.q=[];this.CAST={};this.VILL=[];}
+  at(n){const G=this.G,a=G.anchors[n];if(a)return{ry:0,...a,y:a.y??G.world.at(a.x,a.z)};const f=FALL[n];return{x:f[0],z:f[1],y:G.world.at(f[0],f[1]),ry:0};}
+  say(n,l,mood){return this.G.ui.say(n,l,{mood});}
+  scene(f){return this.G.scene_(f);}
+  goal(t,at){const G=this.G,F=G.flags;F.goal=t;F.goalAt=at||null;G.ui.objective(t);const a=at&&this.at(at);G.goalPos=a?new THREE.Vector3(a.x,a.y,a.z):null;}
+  who(n){const P=this.G.player;return n==='トセ'?P:this.G.actors[n];}
+  /** 人物に寄る */
+  close(n,d=2.1,side=.7,sec=.8,fov=38){
+    const G=this.G,a=this.who(n);if(!a)return;const f=new THREE.Vector3(Math.sin(a.ry),0,Math.cos(a.ry)),h=(a.height||1.5)*.83;
+    const p=a.pos.clone().addScaledVector(f,d).add(new THREE.Vector3(f.z*side,h+.12,-f.x*side)),l=a.pos.clone();l.y+=h-.06;
+    p.lerpVectors(l,p.clone(),Math.max(.5,G.zone.ray(l,p)));G.cam.shot(p,l,sec,fov);
+  }
+  face(a,b){const A=this.who(a),B=this.who(b);if(A&&B)A.ry=Math.atan2(B.pos.x-A.pos.x,B.pos.z-A.pos.z);}
+  /** 人物を置き直す。at が null なら消す */
+  put(name,at,o={}){
+    const G=this.G,z=G.zones.umi,old=G.actors[name];
+    if(old){z.removeEntity(old);z.interact=z.interact.filter(i=>i!==old.int);delete G.actors[name];}
+    if(!at)return null;
+    const a=typeof at==='string'?this.at(at):at,x=a.x+(o.dx||0),zz=a.z+(o.dz||0),y=o.dx||o.dz?z.floor(x,zz,a.y+1.5).y:a.y;
+    return spawnNpc(z,name,x,y,zz,o.ry??a.ry??0,{fig:this.CAST[name]||{},height:TALL[name],talk:()=>this.talk(name),...o});
+  }
+  clear(){for(const n of MAIN)this.put(n,null);}
+  async talk(name){
+    const G=this.G;await this.scene(async()=>{this.face('トセ',name);this.face(name,'トセ');G.player.lookAt=G.actors[name];this.close(name);await TALK[name](this,G,G.flags);});save(G);
+  }
+  /** 出来事を順に処理する */
+  async event(n,d){
+    const f=EVENTS[n];if(!f)return;
+    if(['miotsukushi','ro_tool','tou_tool'].includes(n))return f(this,this.G,this.G.flags,d);
+    if(this.busy){this.q.push([n,d]);return;}
+    this.busy=true;try{await f(this,this.G,this.G.flags,d);save(this.G);}catch(e){console.error(n,e.stack||e);}finally{this.busy=false;}
+    const k=this.q.shift();if(k)this.event(k[0],k[1]);
+  }
+  /** 章と印から、人と空を組み直す */
+  stage(){
+    const G=this.G,F=G.flags,c=F.ch;this.clear();
+    this.put('ハマネ',c===1?'樋門':'ハマネの家',{dx:c===1?1.6:0});
+    if(F.soyo)this.put('ソヨ',c<=2?'村の広場':c===3?(F.seki_open?'灯明の船着き':'鉄穴の船着き'):'沈め島の村',{dx:1.6,dz:.6});
+    this.put('クガ','クガの鍛冶場');this.put('トモリ',F.tou_clear?'塔の口':'トモリの小屋',{dx:F.tou_clear?2.5:0});
+    if(c===3||c===5)this.put('ガンジ','堰の上');if(c>=7)this.put('ガンジ','沈め島の村',{dx:-3,pose:'work'});
+    G.env.set(F.sky||'asa',0);if(F.goal)this.goal(F.goal,F.goalAt);G.player.hasBoat=!!F.boat;G.tide.hold=!!F.tideHold;
+  }
+  crowd(){
+    const z=this.G.zones.umi,V=this.VILL;if(this.crowded||!V.length)return;this.crowded=true;
+    const A=this.at('村の広場'),B=this.at('沈め島の村'),W=this.at('塩田');
+    [[A,4,2],[A,-5,3],[A,-3,-5],[W,3,-3,'work'],[W,-5,2,'work'],[B,4,3],[B,-5,-2],[B,2,-6]].forEach(([a,dx,dz,pose],k)=>{
+      const x=a.x+dx,zz=a.z+dz,east=k>=5,name='村人'+k;spawnNpc(z,name,x,z.floor(x,zz,a.y+2).y,zz,Math.atan2(-dx,-dz),{fig:V[k%V.length],pose,talk:()=>this.villager(name,east,k)});
+    });
+  }
+  async villager(name,east,i){
+    const G=this.G,L=(east?LOW:HOME)(G,G.flags.ch),label=east?'島の人':'村の人';
+    await this.scene(async()=>{this.face('トセ',name);this.face(name,'トセ');this.close(name);G.actors[label]=G.actors[name];await this.say(label,L[i%L.length]);delete G.actors[label];});
+  }
+  enemies(){const z=this.G.zones.umi;if(this.spawned)return;this.spawned=true;for(const s of z.enemySpots||[])spawnEnemy(z,s.type,s.x,s.y??z.land.at(s.x,s.z),s.z,{...s});}
+  lesson(){return lesson(this,this.G,this.G.flags);} arrive(){return arrive(this,this.G);} stone(){stone(this,this.G);}
+  /** 船着きの近くの、いつでも浮く深さに舟をつなぐ */
+  moorNear(n){
+    const G=this.G,m=this.at(n);for(let r=4;r<60;r+=2)for(let i=0;i<16;i++){const x=m.x+Math.sin(i*.393)*r,z=m.z+Math.cos(i*.393)*r;if(G.world.at(x,z)<G.tide.west-.7){G.moorBoat({x,z,ry:Math.atan2(-x,-z)});return;}}
+  }
+  /** つづきから: 待ち受けを張り直す */
+  resume(){
+    const F=this.G.flags;if(F.ch===1){if(F.gate){F.gate=false;this.event('yui_gate');}else this.goal('鉤棒で樋門を引き上げる','樋門');return;}
+    this.enemies();if(F.ch===2){this.lesson();if(F.metKuga&&!F.ro_open)this.stone();}
+    if(F.ch===4)this.arrive();if(F.ch===6)this.event('seki_clear');
+  }
+}
+export async function startStory(G){
+  const S=new Story(G),c=await opt('../actors/cast.js');S.CAST=c.CAST||{};S.VILL=c.VILLAGERS||[];
+  if(G.q.has('test')&&!G.q.has('story')){await G.go('umi');G.ui.show(true);return;}
+  const T=await opt('../ui/title.js');await G.go('umi');const mode=T.titleScreen&&!G.q.has('new')?await T.titleScreen(G):'new';
+  G.onGameOver=async()=>{
+    const O=await opt('../ui/over.js'),r=O.overScreen?await O.overScreen(G):'retry';if(r==='title')return location.reload();
+    await G.fade(.6,()=>{const P=G.player,s=G.checkpoint||P.lastSafe;P.hp=P.maxHp;G.ui.hp();P.inv=1.5;P.set('move');P.place(s.x,s.y,s.z,s.ry||0);G.zone.onRetry?.();});
+  };
+  G.ui.show(true);S.crowd();const d=mode==='continue'&&hasSave()?load(G):null;
+  if(d){S.stage();const s=d.zone==='seki';await G.go(s?'umi':d.zone,s?S.at('堰の上'):d.at);S.resume();}else{clearSave();S.event('begin');}
+  const keep=()=>{if(!G.cutscene&&!G.over&&!G.paused&&G.flags.ch&&G.flags.ch!==6)save(G);};setInterval(keep,8000);addEventListener('pagehide',keep);
+}
