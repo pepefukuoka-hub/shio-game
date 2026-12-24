@@ -1,7 +1,11 @@
 // 主要人物と村人の見た目。spawnNpc(zone,'ハマネ',x,y,z,ry,{fig:CAST.ハマネ, ...}) のように渡す
 // 影だけで見分ける: ハマネ=曲がった背と団子髪 / ソヨ=大きな頭と横に跳ねた髪 / クガ=広い肩と太い腕・長い前掛け / トモリ=細長い筒と垂れ袖 / ガンジ=三角に張った肩掛け
 import {PAL} from '../core/toon.js';
+// 書き方: 使える項目は figure.js の「人物の設定」。服の形は fig-body.js、髪は fig-head.js、顔は fig-face.js。名前(キー)は物語が使うので変えない
+// 決戦のガンジは dungeons/seki.js が mantle:null を足して使う
 export const CAST={
+  // 17歳。樋門番(主人公)。player.js が使う
+  トセ:{hairStyle:'bob',hair:0x2b3150,band:PAL.shio,cheek:true,female:true,eye:'#2f5fa0',mark:PAL.shio,cuff:PAL.kinari,trim:PAL.aiDark,inner:PAL.kinari,hem:PAL.kinari,coat:.17,face:{jaw:.3}},
   // 70代。先代の樋門番。綿入れの袖なし、もんぺ
   ハマネ:{age:'old',female:true,scale:.93,leg:.86,wide:1.02,sh:.86,stoop:.62,headS:1.06,belly:.35,neck:.8,skin:0xdba783,hair:0xd9d6d2,hairStyle:'bun',tie:PAL.sabi,eye:'#4a4038',lid:.35,
     top:0x7d8794,inner:PAL.shio,trim:PAL.aiDark,vest:0x3a4a6a,vestLen:.1,bottom:0x4a5266,legs:'monpe',coat:.12,hem:0x5f6876,sleeves:'long',sash:PAL.sabi,apron:{color:PAL.kinari,len:.3,w:.85},face:{jaw:.2,w:1.04,cheek:.008},nose:1.15,idle:'behind'},

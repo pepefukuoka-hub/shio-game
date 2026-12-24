@@ -29,7 +29,7 @@ export function spawnNpc(zone,name,x,y,z,ry=0,o={}){const G=zone.G,fo=o.fig||{},
       if(o.patrol&&!n.held&&!n.talking&&!c&&!n.go&&!n.turnTo){if(n.restT===undefined)n.restT=seed%3;n.restT-=dt;if(n.restT<=0){n.pi=((n.pi??-1)+1)%o.patrol.length;const q=o.patrol[n.pi];n.spot=null;n.restT=1e9;n.moveTo(q[0],q[1],o.speed||1.1).then(()=>{n.restT=q[2]??2.5+seed%2;n.spot=q[3]||null;});}}
       // 顔を向ける:呼ばれた相手 > 近くの主人公 > ときどきよそ見
       let look=0,lookY=0,t=n.lookAt;const near=!c&&o.look!==false&&!fig.o.blind&&D(P.pos,n.pos)<(o.lookR||4.5)&&Math.abs(P.pos.y-n.pos.y)<2.5;if(!t&&(near||n.talking))t=P;
-      if(t){const q=t.pos||t,a=wrap(Math.atan2(q.x-n.pos.x,q.z-n.pos.z)-n.ry);if(Math.abs(a)<2.1){look=a;const hy=t.height?q.y+t.height*.9:q.y+1.4;lookY=Math.atan2(hy-(n.pos.y+1.4*hs*(fig.o.leg*.45+.55)),Math.max(.6,D(q,n.pos)));}}
+      if(t){const q=t.pos||t,a=wrap(Math.atan2(q.x-n.pos.x,q.z-n.pos.z)-n.ry);if(Math.abs(a)<2.1){look=a;const hy=q.y+(t.fig?.eyeRest??(t.height?t.height*.9:1.4));lookY=Math.atan2(hy-(n.pos.y+fig.eyeRest),Math.max(.6,D(q,n.pos)));}}
       else if(!n.go){const k=G.time*.23+seed,s=Math.sin(k*2.1)+Math.sin(k*.83+2);look=Math.abs(s)>1.05?Math.sign(s)*.55:0;}
       const e=Math.min(1,dt*5);n._l=(n._l||0)+(look-(n._l||0))*e;n._ly=(n._ly||0)+(lookY-(n._ly||0))*e;
       // 姿勢:指定 > 歩き > 話 > 立ち寄り先 > 作業 > 待機のしぐさ

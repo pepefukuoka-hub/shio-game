@@ -1,9 +1,9 @@
 // トセ。操作・鉤棒・見すえ・笛・泳ぎ・舟
 import * as THREE from 'three';
-import {Figure} from './figure.js';import {Batch,PAL,outlineMat} from '../core/toon.js';
+import {Figure} from './figure.js';import {CAST} from './cast.js';import {Batch,PAL,outlineMat} from '../core/toon.js';
 const OLP=outlineMat(.0085);
-/** トセの見た目 */
-export const TOSE={hairStyle:'bob',hair:0x2b3150,band:PAL.shio,cheek:true,female:true,eye:'#2f5fa0',mark:PAL.shio,cuff:PAL.kinari,trim:PAL.aiDark,inner:PAL.kinari,hem:PAL.kinari,coat:.17,face:{jaw:.3}};
+/** トセの見た目(本体は cast.js の CAST.トセ) */
+export const TOSE=CAST.トセ;
 const v=new THREE.Vector3(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const ATK={attack1:{len:.34,from:.07,to:.2,dmg:1,arc:1.35,reach:2.1,step:3.2},attack2:{len:.34,from:.07,to:.2,dmg:1,arc:1.35,reach:2.1,step:3.2},attack3:{len:.52,from:.18,to:.32,dmg:2,arc:.8,reach:2.4,step:4.4,kind:'heavy'},sweep:{len:.55,from:.08,to:.34,dmg:3,arc:3.2,reach:2.6,step:1.5,kind:'heavy'},hook:{len:.5,from:.12,to:.26,dmg:0,arc:.5,reach:4.2,step:0,kind:'hook'}};
 export class Player{
@@ -13,7 +13,7 @@ export class Player{
     const p=new Batch().cyl(.019,.022,1.6,PAL.ki,{seg:8}).cyl(.027,.027,.1,PAL.sumi,{y:.74}).cyl(.026,.026,.12,PAL.sabi,{y:-.1});const hook=new THREE.TorusGeometry(.105,.02,6,12,Math.PI*1.25);p.geo(hook,0x59616b,{y:.8,x:.1,rz:-.6}).cone(.03,.16,0x59616b,{y:.87});
     this.pole=p.mesh();this.pole.children[1].material=OLP;this.pole.position.set(0,-.05,.02);this.pole.rotation.set(Math.PI/2,0,0);this.fig.b.handR.add(this.pole);
     // 土笛:素焼きの二つこぶ。口は左、紐つき
-    const f=new Batch().sph(.043,0xb0603e,{x:-.02,sx:1.2,sy:.92,sz:.86,seg:12}).sph(.032,0xa3553a,{x:.042,y:.004,sx:1.15,sy:.92,sz:.9,seg:10}).cyl(.013,.018,.034,0x8a4630,{x:-.012,y:.022,z:-.034,rx:-1.0,seg:8}).cyl(.0395,.0395,.007,PAL.kinari,{x:.018,rz:Math.PI/2,sx:.8,sz:.78,seg:12}).capsule(.004,.07,PAL.sabi,{x:.075,y:-.04,rz:.15,seg:5});for(let i=0;i<3;i++)f.sph(.0068,PAL.sumi,{x:-.045+i*.026,y:.012+(i%2)*.008,z:.036,seg:6,hs:4});this.flute=f.mesh({outline:false});this.flute.visible=false;this.flute.position.set(0,.03,.185);this.fig.b.head.add(this.flute);
+    const f=new Batch().sph(.043,0xb0603e,{x:-.02,sx:1.2,sy:.92,sz:.86,seg:12}).sph(.032,0xa3553a,{x:.042,y:.004,sx:1.15,sy:.92,sz:.9,seg:10}).cyl(.013,.018,.034,0x8a4630,{x:-.012,y:.022,z:-.034,rx:-1.0,seg:8}).cyl(.0395,.0395,.007,PAL.kinari,{x:.018,rz:Math.PI/2,sx:.8,sz:.78,seg:12}).capsule(.004,.07,PAL.sabi,{x:.075,y:-.04,rz:.15,seg:5});for(let i=0;i<3;i++)f.sph(.0068,PAL.sumi,{x:-.045+i*.026,y:.012+(i%2)*.008,z:.036,seg:6,hs:4});this.flute=f.mesh({outline:false});this.flute.visible=false;const hS=this.fig.o.headS;this.flute.position.set(0,.03*hS,.14*hS+.045);this.fig.b.head.add(this.flute);
     this.boat=buildBoat();this.boat.visible=false;
     // 振りの軌跡
     const N=this.TN=14;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*8),4));const ix=[];for(let i=0;i<N-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+2,a+1,a+3);}g.setIndex(ix);this.trail=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide,depthWrite:false}));this.trail.frustumCulled=false;this.tp=[];}

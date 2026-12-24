@@ -16,7 +16,7 @@ export class Story{
   who(n){const P=this.G.player;return n==='トセ'?P:this.G.actors[n];}
   /** 人物に寄る */
   close(n,d=2.1,side=.7,sec=.8,fov=38){
-    const G=this.G,a=this.who(n);if(!a)return;const f=new THREE.Vector3(Math.sin(a.ry),0,Math.cos(a.ry)),h=(a.height||1.5)*.83;
+    const G=this.G,a=this.who(n);if(!a)return;const f=new THREE.Vector3(Math.sin(a.ry),0,Math.cos(a.ry)),h=a.fig?a.fig.eyeHeight-.2:(a.height||1.5)*.83;
     const p=a.pos.clone().addScaledVector(f,d).add(new THREE.Vector3(f.z*side,h+.12,-f.x*side)),l=a.pos.clone();l.y+=h-.06;
     p.lerpVectors(l,p.clone(),Math.max(.5,G.zone.ray(l,p)));G.cam.shot(p,l,sec,fov);
   }
