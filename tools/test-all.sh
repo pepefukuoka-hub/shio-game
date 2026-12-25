@@ -1,5 +1,5 @@
 #!/bin/bash
-# 全部の自動試験を続けて流す(15分ほど)
+# 全部の自動試験を続けて流す(35分ほど)
 cd "$(dirname "$0")/.."
 for t in opening ch1 mid seki end; do echo "== $t"; bash tools/test-$t.sh - | tail -2 | cut -c1-700; done
 echo "== shop"; S=$(cat tools/test-shop.js); node tools/shot.mjs - "$S" 1280 720 "&story&new"
