@@ -6,6 +6,7 @@ echo "== shop"; S=$(cat tools/test-shop.js); node tools/shot.mjs - "$S" 1280 720
 echo "== fight"; S=$(cat tools/test-fight.js); node tools/shot.mjs - "$S"
 echo "== hard"; S=$(cat tools/test-hard.js); node tools/shot.mjs - "$S"
 echo "== kera"; S=$(cat tools/test-kera.js); node tools/shot.mjs - "$S"
+echo "== touch"; node tools/test-touch.mjs | grep -v "^ok"
 echo "== save"; node tools/test-save.mjs | grep -v '^ok'
 echo "== sail"; bash tools/test-sail.sh 0 0.7 | grep -E "NG|済"
 echo "== tou"; node tools/test-tou.mjs | tail -1
