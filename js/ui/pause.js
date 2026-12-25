@@ -1,5 +1,5 @@
 // 一時停止・設定・持ち物・操作の説明
-import {$,esc,openScreen,buttons,sheet,confirm} from './menu.js';import {openMap} from './map.js';
+import {$,esc,openScreen,buttons,sheet,confirm} from './menu.js';import {openMap} from './map.js';import {clue} from './guide.js';
 const KEY='karishio-set',DEF={bgm:4,se:4,cam:1,inv:0,text:1,quality:0,calm:0},VOL=[0,.18,.35,.52,.7,.95];
 const ROWS=[['bgm','曲の音量',['切','1','2','3','4','5']],['se','効果音の音量',['切','1','2','3','4','5']],['cam','カメラの速さ',['おそい','ふつう','はやい']],['inv','カメラの上下',['ふつう','逆']],['text','文字の速さ',['ゆっくり','ふつう','はやい','すぐ']],['quality','画質',['自動','軽い','きれい']],['calm','画面の揺れ',['あり','減らす']]];
 export function loadSet(G){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{};}catch{}G.set={...DEF};for(const[k,,v]of ROWS)if(Number.isInteger(o[k])&&v[o[k]])G.set[k]=o[k];applySet(G);}
@@ -16,5 +16,7 @@ export function openBag(G){const s=sheet(G,'bag','持ち物'),P=G.player,F=G.fla
   s.body.innerHTML=`<div class="sum"><span>塩粒 <b>${P.maxHp}</b></span><span>貝銭 <b>${F.zeni||0}</b></span><span>澪標 <b>${(F.mio||[]).length}</b> / 12</span></div>`+L.map(([i,n,t])=>`<div class="it">${u.icon(i,n)}<div><b>${esc(n)}</b><p>${esc(t)}</p></div></div>`).join('');return s;}
 /** タイトルへ。進行側が G.toTitle を持てばそれを使う */
 export const goTitle=async G=>{if(G.toTitle)return G.toTitle();G.ui.fade(1,.3);await new Promise(r=>setTimeout(r,320));location.reload();};
-export function openPause(G){const s=openScreen(G,'pause',{});const b=$('div','side',s.el,`<h2>ひと休み</h2><p class="ob">${esc(G.ui.obj.textContent)}</p>`);
-  buttons(G,s,b,[['再開',()=>s.close()],['海図',()=>openMap(G)],['持ち物',()=>openBag(G)],['操作',()=>openHelp(G)],['設定',()=>openSettings(G)],['タイトルへ',async()=>{if(await confirm(G,'タイトルへ戻りますか。つづきは、最後に記録した所からです。','戻る','やめる'))goTitle(G);}]]);return s;}
+/** 詰まったときの手がかり */
+export function openClue(G,c){const s=sheet(G,'help','手がかり');s.body.innerHTML=`<p>${G.ui.keys(c)}</p>`;return s;}
+export function openPause(G){const c=clue(G);const s=openScreen(G,'pause',{});const b=$('div','side',s.el,`<h2>ひと休み</h2><p class="ob">${esc(G.ui._ot||'')}</p>`);
+  buttons(G,s,b,[['再開',()=>s.close()],['海図',()=>openMap(G)],['持ち物',()=>openBag(G)],['操作',()=>openHelp(G)],...(c?[['手がかり',()=>openClue(G,c)]]:[]),['設定',()=>openSettings(G)],['タイトルへ',async()=>{if(await confirm(G,'タイトルへ戻りますか。つづきは、最後に記録した所からです。','戻る','やめる'))goTitle(G);}]]);return s;}

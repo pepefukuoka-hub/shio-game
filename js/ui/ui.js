@@ -1,5 +1,5 @@
 // 画面の文字と計器。DOM で作る
-import {$,esc} from './menu.js';import {Touch} from './touch.js';import {openPause,loadSet,goTitle} from './pause.js';import {openMap} from './map.js';import {overScreen} from './over.js';
+import {$,esc} from './menu.js';import {Touch} from './touch.js';import {Guide} from './guide.js';import {openPause,loadSet,goTitle} from './pause.js';import {openMap} from './map.js';import {overScreen} from './over.js';
 export {titleScreen} from './title.js';export {overScreen} from './over.js';
 export const VOICE={トセ:520,ハマネ:300,ソヨ:690,クガ:360,トモリ:250,ガンジ:170};
 const ICON={kagi:'<path d="M9 29 21 9"/><path d="M21 9Q26 2 29 8T23 15"/>',fuigo:'<path class="f" d="M5 11Q14 3 22 10L22 24Q13 31 5 23Z"/><path d="M22 17H31M10 9V26M15 8V27"/>',toko:'<path class="f" d="M9 17H25L23 29H11Z"/><path d="M12 17Q17 11 22 17M17 13Q12 8 18 3 21 8 17 13"/>',fue:'<path class="f" d="M5 18Q8 9 18 10 29 11 29 20 27 28 16 27 6 26 5 18Z"/><path d="M12 10 11 5H16L17 10M12 19H13M18 18H19M23 20H24"/>'};
@@ -12,7 +12,7 @@ export class UI{
     // 会話は、画面のどこに触れても進む(選択肢の間は札だけ)
     const adv=e=>{if(this.dlg.classList.contains('on')&&!this.screens.length&&!this.dlg.querySelector('.ch button'))G.input.queued.add('act');};this.dlg.addEventListener('click',adv);document.getElementById('c').addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')adv();});
     this.pr.addEventListener('pointerdown',e=>{e.preventDefault();G.audio.unlock();if(this.playing)G.input.queued.add('act');});
-    this.touch=new Touch(G,this);const dev=()=>{r.classList.toggle('t',G.input.device==='touch');this._p=this._s=null;if(this._h)this.hintEl.innerHTML=this.keys(this._h);};G.input.onDevice=dev;dev();G.input.post.push(()=>this.tick());
+    this.touch=new Touch(G,this);this.guide=new Guide(G,this);const dev=()=>{r.classList.toggle('t',G.input.device==='touch');this._p=this._s=null;if(this._h)this.hintEl.innerHTML=this.keys(this._h);};G.input.onDevice=dev;dev();G.input.post.push(()=>this.tick());
     for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault());
     // Esc は、マウスを捕まえている間はブラウザが受け取るので、外れたことで気づく
     let lk=false;document.addEventListener('pointerlockchange',()=>{const n=G.input.locked;if(lk&&!n&&this.playing&&document.hasFocus())this.pause();lk=n;});
@@ -29,7 +29,7 @@ export class UI{
   tick(){const G=this.G,I=G.input,P=G.player;if(!P)return;if(!this._set){this._set=1;loadSet(G);}if(P.state!=='flute'&&this.fl.classList.contains('on'))this.flute(null);I.wantLock=this.playing&&I.device==='key';
     if(this._ht>0&&!G.paused&&(this._ht-=1/60)<=0)this.hint(null);
     if(this.playing){if(I.hit('map')){I.eat('map');return this.map();}if(I.hit('swap'))this.swap();if(G.zone.name==='umi')this.seaPos={x:P.pos.x,z:P.pos.z};}
-    if((this._n=(this._n||0)+1)%8||!this.on)return;const z=G.flags.zeni;if(z!==this._z){this.zeni.classList.toggle('on',z!==undefined);this.zeni.lastChild.textContent=z||0;if(this._z!==undefined){this.zeni.classList.remove('up');void this.zeni.offsetWidth;this.zeni.classList.add('up');}this._z=z;}
+    if((this._n=(this._n||0)+1)%8||!this.on)return;if(!G.paused)this.guide.tick(8/60);const z=G.flags.zeni;if(z!==this._z){this.zeni.classList.toggle('on',z!==undefined);this.zeni.lastChild.textContent=z||0;if(this._z!==undefined){this.zeni.classList.remove('up');void this.zeni.offsetWidth;this.zeni.classList.add('up');}this._z=z;}
     const many=this.toolList().length>1,k=(P.tool||'kagi')+many+I.device;if(k!==this._s){this._s=k;const t=this.tool(P.tool);this.toolEl.innerHTML=`<kbd>${esc(I.label('tool'))}</kbd>${this.icon(P.tool||'kagi',t.name)}<span>${esc(t.short||t.name)}</span>${many?`<em><kbd>${esc(I.label('swap'))}</kbd>替える</em>`:''}`;}
     const T=G.tide,d=T.t-(this._td??T.t);this._td=T.t;const s=Math.abs(d)<2e-4?0:Math.sign(d),b=this.tideEl.children;b[0].dataset.d=s;b[1].dataset.d=-s;this.tideEl.classList.toggle('mv',!!s);}
   // ---- 道具
@@ -41,7 +41,7 @@ export class UI{
   hp(){const P=this.G.player;this.hpEl.classList.toggle('low',P.hp<=1);this.hpEl.innerHTML=Array.from({length:P.maxHp},(_,i)=>`<svg viewBox="-12 -12 24 24" class="${P.hp>=i+1?'f':P.hp>i?'h':''}"><path d="M0-10 8.7-5V5L0 10-8.7 5V-5Z"/><path class="g" d="M0-10V0M8.7 5 0 0-8.7 5"/></svg>`).join('');}
   breath(v){this.br.style.opacity=v<.995?1:0;this.br.firstChild.style.width=Math.max(0,v*100)+'%';}
   /** 目的。at に立ち位置の名か {x,z,name} を渡すと海図に印が付く */
-  objective(t,at){if(at!==undefined)this.goal(at);this.obj.textContent=t||'';this.obj.classList.remove('new');void this.obj.offsetWidth;if(t)this.obj.classList.add('new');}
+  objective(t,at){if(at!==undefined)this.goal(at);this._ot=this.obj.textContent=t||'';this.obj.classList.remove('new');void this.obj.offsetWidth;if(t)this.obj.classList.add('new');}
   /** 海図の目的地の印。立ち位置の名 | {x,z,name} | null */
   goal(at){this.G.goal=at;}
   goalAt(){const G=this.G,g=G.goal;if(!g)return G.goalPos?{x:G.goalPos.x,z:G.goalPos.z,name:typeof G.flags.goalAt==='string'?G.flags.goalAt:''}:null;if(typeof g==='string'){const a=this.G.anchors[g];return a?{x:a.x,z:a.z,name:g}:null;}return g;}

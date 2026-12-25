@@ -4,7 +4,7 @@ import {createRequire} from 'module';import os from 'os';import http from 'http'
 const {chromium}=createRequire(os.homedir()+'/.cache/shio-tools/')('playwright-core'),root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const only=process.argv.slice(2).find(a=>a[0]!=='-')?.split(','),V=process.argv.includes('-v'),SONGONLY=process.argv.includes('--songs'),BAL=process.argv.includes('--balance');
 const sv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/'){r.writeHead(200,{'content-type':'text/html'});return r.end('<meta charset=utf-8>');}const f=path.join(root,u);if(!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':'text/javascript'});fs.createReadStream(f).pipe(r);}).listen(0);
-const b=await chromium.launch({channel:'chrome',args:['--mute-audio','--autoplay-policy=no-user-gesture-required']}),p=await b.newPage();let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('  ✗ '+m);}else if(V)console.log('  ○ '+m);return c;};
+const b=await chromium.launch({channel:'chrome',args:['--mute-audio','--disable-audio-output'/* 機械の音の出口が止まっていても進む */,'--autoplay-policy=no-user-gesture-required']}),p=await b.newPage();let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('  ✗ '+m);}else if(V)console.log('  ○ '+m);return c;};
 p.on('console',m=>{if(m.type()==='warning'||m.type()==='error'){if(!/favicon|404/.test(m.text())){bad++;console.log('['+m.type()+']',m.text());}}});p.on('pageerror',e=>{bad++;console.log('[例外]',e.stack);});
 await p.goto(`http://localhost:${sv.address().port}/`);
 await p.evaluate(async()=>{
